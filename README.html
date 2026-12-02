@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -36,6 +71,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
+<link href="./images/favicon.ico" rel="icon">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -90,7 +126,26 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#lucia-mata-personal-website" id="toc-lucia-mata-personal-website" class="nav-link active" data-scroll-target="#lucia-mata-personal-website">Lucia Mata — Personal Website</a></li>
+  <li><a href="#lucia-mata-personal-website" id="toc-lucia-mata-personal-website" class="nav-link active" data-scroll-target="#lucia-mata-personal-website">Lucia Mata — Personal Website</a>
+  <ul class="collapse">
+  <li><a href="#software-requirements" id="toc-software-requirements" class="nav-link" data-scroll-target="#software-requirements">Software Requirements</a>
+  <ul class="collapse">
+  <li><a href="#required-python-packages" id="toc-required-python-packages" class="nav-link" data-scroll-target="#required-python-packages">Required Python packages</a></li>
+  </ul></li>
+  <li><a href="#step-by-step-replication-instructions" id="toc-step-by-step-replication-instructions" class="nav-link" data-scroll-target="#step-by-step-replication-instructions">Step-by-Step Replication Instructions</a>
+  <ul class="collapse">
+  <li><a href="#step-1-install-the-python-packages" id="toc-step-1-install-the-python-packages" class="nav-link" data-scroll-target="#step-1-install-the-python-packages">Step 1: Install the Python packages</a></li>
+  <li><a href="#step-2-confirm-the-raw-data-location" id="toc-step-2-confirm-the-raw-data-location" class="nav-link" data-scroll-target="#step-2-confirm-the-raw-data-location">Step 2: Confirm the raw data location</a></li>
+  <li><a href="#step-3-run-the-python-analysis" id="toc-step-3-run-the-python-analysis" class="nav-link" data-scroll-target="#step-3-run-the-python-analysis">Step 3: Run the Python analysis</a></li>
+  <li><a href="#step-4-check-the-clean-data-output" id="toc-step-4-check-the-clean-data-output" class="nav-link" data-scroll-target="#step-4-check-the-clean-data-output">Step 4: Check the clean-data output</a></li>
+  <li><a href="#step-5-check-the-table-outputs" id="toc-step-5-check-the-table-outputs" class="nav-link" data-scroll-target="#step-5-check-the-table-outputs">Step 5: Check the table outputs</a></li>
+  <li><a href="#step-6-check-the-figure-outputs" id="toc-step-6-check-the-figure-outputs" class="nav-link" data-scroll-target="#step-6-check-the-figure-outputs">Step 6: Check the figure outputs</a></li>
+  <li><a href="#step-7-verify-the-forecast-sample" id="toc-step-7-verify-the-forecast-sample" class="nav-link" data-scroll-target="#step-7-verify-the-forecast-sample">Step 7: Verify the forecast sample</a></li>
+  <li><a href="#step-8-render-the-quarto-dashboard" id="toc-step-8-render-the-quarto-dashboard" class="nav-link" data-scroll-target="#step-8-render-the-quarto-dashboard">Step 8: Render the Quarto dashboard</a></li>
+  <li><a href="#replication-order" id="toc-replication-order" class="nav-link" data-scroll-target="#replication-order">Replication order</a></li>
+  <li><a href="#folder-structure" id="toc-folder-structure" class="nav-link" data-scroll-target="#folder-structure">Folder structure:</a></li>
+  </ul></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -102,9 +157,150 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="lucia-mata-personal-website" class="level1">
 <h1>Lucia Mata — Personal Website</h1>
-<p>Source code for my personal website, built with Quarto and deployed via GitHub Pages. <strong>Live site:</strong> https://yourusername.github.io ## Built with - <a href="https://quarto.org">Quarto</a> - GitHub Pages ## Structure - <code>index.qmd</code> — home page (CV, research interests, skills, contact) - <code>project.qmd</code> — research project page - <code>files/</code> — downloadable CV - <code>images/</code> — headshot and other images - <code>docs/</code> — rendered site (published output, do not edit directly)</p>
+<p>Source code for my personal website, built with Quarto and deployed via GitHub Pages. <strong>Live site:</strong> https://luciamata1596-svg.github.io/Lucia-Mata/ ## Built with - <a href="https://quarto.org">Quarto</a> - GitHub Pages ## Structure - <code>index.qmd</code> — home page (CV, research interests, skills, contact) - <code>project.qmd</code> — research project page - <code>files/</code> — downloadable CV - <code>images/</code> — headshot and other images - <code>docs/</code> — rendered site (published output, do not edit directly) ### Dashboard Dashboard link: https://luciamata1596-svg.github.io/Lucia-Mata/dashboard/dashboard.html ## Research Project: Forecasting Mexico’s Quarterly Real GDP Growth This project analyzes whether ARIMA (0,0,1) produces more accurate one- and four-quarter-ahead forecasts of Mexico’s quarterly real GDP growth than historical-mean, random-walk, and AR(1) benchmarks. It also examines whether the results change after excluding the COVID-19 target quarters from 2020 Q2 through 2021 Q1. Forecast accuracy is determined by comparing RMSE and MAE, as well as DM-HLN tests, for the four forecasting methods. GDP forecasts help us understand future economic conditions, and a complicated model is valuable only if it outperforms a simple benchmark. Forecast accuracy results showed that the ARIMA (0,0,1) model did not consistently outperform the benchmarks, and the DM-HLN tests found no statistically significant difference; limitations include the short evaluation sample and structural breaks. ## Data sources</p>
+<p>The data observed for this project comes from the Instituto Nacional de EstadÃ­stica y GeografÃ­a (INEGI) website. The data set series has GDP at market prices, it is seasonally adjusted, and the values are measured in millions of pesos at 2018 prices. The data set begins at the first quarter of 1993 and ends at the second quarter of 2026. For the analysis of this research only the data from the first quarter of 1993 through the last quarter of 2025 would be observed giving a total of 132 observations. The initial model will be estimated by using the data from the last quarter of 2018, while the periods from the first quarter of 2019 to the last quarter of 2025 would be used for out- of-sample forecast evaluation.</p>
+<p>Website page: https://www.inegi.org.mx/programas/pib/2018/#tabulados</p>
+<p>Data set link: https://www.inegi.org.mx/contenidos/programas/pib/2018/tabulados/des/pibt_cte_valor.xlsx</p>
+<section id="software-requirements" class="level2">
+<h2 class="anchored" data-anchor-id="software-requirements">Software Requirements</h2>
+<p>The analysis was developed and tested using Python 3.12.14.</p>
+<section id="required-python-packages" class="level3">
+<h3 class="anchored" data-anchor-id="required-python-packages">Required Python packages</h3>
+<ul>
+<li>pandas==[3.0.6]</li>
+<li>numpy==[2.5.3]</li>
+<li>matplotlib==[3.11.1]</li>
+<li>scipy==[1.18.1]</li>
+<li>statsmodels==[0.15.0]</li>
+<li>openpyxl==[3.1.5]</li>
+</ul>
+<p><code>openpyxl</code> is required to import the original INEGI Excel workbook. The analysis also uses <code>pathlib</code> and <code>warnings</code>, which are included in the Python standard library and do not require separate installation.</p>
+<p>The required packages can be installed from the project root with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="step-by-step-replication-instructions" class="level2">
+<h2 class="anchored" data-anchor-id="step-by-step-replication-instructions">Step-by-Step Replication Instructions</h2>
+<p>All commands should be run from the main repository directory.</p>
+<section id="step-1-install-the-python-packages" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-install-the-python-packages">Step 1: Install the Python packages</h3>
+<p>Install the required package versions using:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This step only installs the software dependencies and does not generate any project results.</p>
+</section>
+<section id="step-2-confirm-the-raw-data-location" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-confirm-the-raw-data-location">Step 2: Confirm the raw data location</h3>
+<p>Place the original, unmodified INEGI workbook at:</p>
+<pre class="text"><code>Project/data/data/Raw Data/pibt_cte_valor.xlsx</code></pre>
+<p>The Excel workbook must contain the worksheet named <code>desest-valor</code>.</p>
+</section>
+<section id="step-3-run-the-python-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-run-the-python-analysis">Step 3: Run the Python analysis</h3>
+<p>Run the main analysis script:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> Project/Code/Code.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Code.py</code> performs the complete analysis in the following order:</p>
+<ol type="1">
+<li>Imports the original INEGI Excel workbook.</li>
+<li>Cleans and restructures the quarterly real GDP data.</li>
+<li>Calculates log real GDP and quarterly GDP growth.</li>
+<li>Produces summary statistics and time-series figures.</li>
+<li>Conducts the structural-break tests.</li>
+<li>Conducts the ADF and KPSS stationarity tests.</li>
+<li>Estimates and compares the candidate ARIMA models.</li>
+<li>Performs the residual diagnostics and Ljung–Box tests.</li>
+<li>Generates expanding-window forecasts at horizons 1 and 4.</li>
+<li>Calculates RMSE and MAE for ARIMA and the three benchmarks.</li>
+<li>Recalculates forecast accuracy without the COVID-19 target quarters.</li>
+<li>Conducts the DM-HLN equal-predictive-accuracy tests.</li>
+<li>Exports the clean data, figures, tables, and detailed forecasts.</li>
+</ol>
+</section>
+<section id="step-4-check-the-clean-data-output" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-check-the-clean-data-output">Step 4: Check the clean-data output</h3>
+<p>The script creates:</p>
+<pre class="text"><code>Project/data/data/Clean Data/mexico_gdp_clean.csv</code></pre>
+<p>This file contains:</p>
+<ul>
+<li><code>Quarter</code></li>
+<li><code>Real_GDP</code></li>
+<li><code>Log_Real_GDP</code></li>
+<li><code>GDP_Growth</code></li>
+</ul>
+<p>The expected clean dataset contains 132 quarterly real GDP observations from 1993 Q1 through 2025 Q4. GDP growth contains 131 nonmissing observations because calculating growth removes the first observation.</p>
+</section>
+<section id="step-5-check-the-table-outputs" class="level3">
+<h3 class="anchored" data-anchor-id="step-5-check-the-table-outputs">Step 5: Check the table outputs</h3>
+<p>The following files are created in <code>Project/Output/</code>:</p>
+<pre class="text"><code>summary_statistics.csv
+chow_gfc.csv
+chow_covid.csv
+peso_crisis_dummy.csv
+stationarity_tests.csv
+arima_model_selection.csv
+ljung_box_tests.csv
+arima_model_comparison_diagnostics.csv
+arima_301_full_results.csv
+arima_001_full_results.csv
+evaluation_sample.csv
+forecast_accuracy.csv
+forecast_accuracy_covid_comparison.csv
+dm_hln_tests.csv
+forecast_results.csv</code></pre>
+<p><code>forecast_results.csv</code> contains the actual values, forecasts, and forecast errors for each model, origin, target quarter, and horizon.</p>
+</section>
+<section id="step-6-check-the-figure-outputs" class="level3">
+<h3 class="anchored" data-anchor-id="step-6-check-the-figure-outputs">Step 6: Check the figure outputs</h3>
+<p>The following figures are created in <code>Project/Output/</code>:</p>
+<pre class="text"><code>Figure 1 Mexico’s seasonally adjusted quarterly real GDP.png
+Figure 2 Mexico’s log real GDP and Mexico’s quarterly real GDP growth rate.png
+Figure 3 ACF and PACF graphs.png
+Figure 4 Actual and out-of-sample forecasts of Mexico’s quarterly real GDP growth.png
+Figure A1 Residual diagnostics for the ARIMA(0,0,1) model.png</code></pre>
+</section>
+<section id="step-7-verify-the-forecast-sample" class="level3">
+<h3 class="anchored" data-anchor-id="step-7-verify-the-forecast-sample">Step 7: Verify the forecast sample</h3>
+<p>A successful run should produce:</p>
+<ul>
+<li>28 forecasts for horizon 1.</li>
+<li>25 forecasts for horizon 4.</li>
+<li>53 forecast observations in total.</li>
+<li>A final target quarter of 2025 Q4 for both horizons.</li>
+<li>No missing forecast values.</li>
+</ul>
+</section>
+<section id="step-8-render-the-quarto-dashboard" class="level3">
+<h3 class="anchored" data-anchor-id="step-8-render-the-quarto-dashboard">Step 8: Render the Quarto dashboard</h3>
+<p>The Python analysis must be completed before rendering the dashboard because the dashboard uses figures and results produced by <code>Code.py</code>.</p>
+<p>If the dashboard is stored in the <code>dashboard/</code> folder, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> dashboard</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The rendered HTML files are saved in the output directory specified in the dashboard’s <code>_quarto.yml</code> file.</p>
+</section>
+<section id="replication-order" class="level3">
+<h3 class="anchored" data-anchor-id="replication-order">Replication order</h3>
+<p>The required order is therefore:</p>
+<pre class="text"><code>1. Install requirements.txt
+2. Place the raw Excel file in Project/data/data/Raw Data/
+3. Run Project/Code/Code.py
+4. Verify the clean data, CSV tables, figures, and forecast counts
+5. Render the Quarto dashboard</code></pre>
+<p><code>Project.ipynb</code> is not required to reproduce the analysis. The official replication file is <code>Project/Code/Code.py</code>.</p>
+</section>
+<section id="folder-structure" class="level3">
+<h3 class="anchored" data-anchor-id="folder-structure">Folder structure:</h3>
+<ul>
+<li><code>Project/data/data/Raw Data/</code> — original INEGI workbook.</li>
+<li><code>Project/data/data/Clean Data/</code> — cleaned quarterly GDP data.</li>
+<li>Project/Code/ — Python scripts used for this project.</li>
+<li>Project/Output/ — figures, CSV tables, and other outputs generated by the Python code.</li>
+<li>paper/ — Final PDF file of the research project.</li>
+<li>dashboard/ — Quarto dashboard files.</li>
+</ul>
 
 
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->

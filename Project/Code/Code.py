@@ -310,6 +310,7 @@ fig.savefig(
     bbox_inches="tight"
 )
 plt.show()
+plt.close(fig)
 # %%
 # =============================================================================
 # 11. Chow tests for the 2008–2009 Global Financial Crisis
@@ -830,6 +831,7 @@ fig.savefig(
     bbox_inches="tight"
 )
 plt.show()
+plt.close(fig)
 #Ljung–Box tests
 print("ARIMA(3,0,1):")
 print(
@@ -1494,19 +1496,19 @@ plt.close(fig)
 
 plot_data = forecast_results.copy()
 
-# Ensure Target is a quarterly PeriodIndex
+# Making sure Target is a quarterly PeriodIndex
 plot_data["Target"] = pd.PeriodIndex(
     plot_data["Target"].astype(str),
     freq="Q"
 )
 
-# Identify the excluded COVID-19 target quarters
+# Identifying the excluded COVID-19 target quarters
 covid_mask_plot = (
     (plot_data["Target"] >= pd.Period("2020Q2", freq="Q"))
     & (plot_data["Target"] <= pd.Period("2021Q1", freq="Q"))
 )
 
-# Replace COVID-period values with NaN to leave a gap
+# Replacing COVID-period values with NaN to leave a gap
 plot_columns = [
     "Actual",
     "ARIMA_Forecast",
