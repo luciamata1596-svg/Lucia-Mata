@@ -12,7 +12,9 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 RAW_DATA_FILE = (
     PROJECT_DIR / "data" / "raw" / "pibt_cte_valor.xlsx"
 )
-
+print("Dataset being used:", RAW_DATA_FILE.resolve())
+print("File size:", RAW_DATA_FILE.stat().st_size)
+print("Modified:", RAW_DATA_FILE.stat().st_mtime)
 CLEAN_DATA_FILE = (
     PROJECT_DIR / "data" / "clean" / "mexico_gdp_clean.csv"
 )
