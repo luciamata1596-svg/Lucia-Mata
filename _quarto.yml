@@ -11,11 +11,11 @@ website:
         text: Home
       - href: project.qmd
         text: Project
+      - href: dashboard/dashboard.html
+        text: Dashboard
+
 format:
   html:
     theme: cosmo
     css: styles.css
     toc: true
-
-
-

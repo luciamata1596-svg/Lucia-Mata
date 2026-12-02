@@ -5,6 +5,11 @@ author: "Lucia Mata"
 format:
   dashboard:
     theme: [cosmo, dashboard-theme.scss]
+    scrolling: true
+
+execute:
+  echo: false
+  warning: false    
 ---
 
 # Overview
