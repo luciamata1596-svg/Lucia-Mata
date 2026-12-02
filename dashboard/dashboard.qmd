@@ -25,7 +25,7 @@ import pandas as pd
 # single backslash (data\file.csv) is NOT safe here -- Python reads
 # backslashes as escape characters inside a string, which can silently
 # produce the wrong path.
-df = pd.read_csv("../Project/data/data/Clean Data/mexico_gdp_clean.csv")
+df = pd.read_csv("../Project/data/clean/mexico_gdp_clean.csv")
 n_growth = df["GDP_Growth"].dropna().shape[0]
 dict(value=f"{n_growth:,}")
 ```
@@ -216,7 +216,7 @@ display(HTML(ex_covid.to_html(
 ```{python}
 #| title: "Actual and Forecasted Quarterly GDP Growth"
 
-plot_data = pd.read_csv("../Project/Output/forecast_results.csv")
+plot_data = pd.read_csv("../Project/output/forecast_results.csv")
 
 plot_data["Target_Date"] = pd.PeriodIndex(
     plot_data["Target"].astype(str), freq="Q"
