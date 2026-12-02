@@ -13,5 +13,8 @@
   },
   "README.md": {
     "README.html": "1940fcf1"
+  },
+  "dashboard/dashboard.qmd": {
+    "dashboard.html": "ef9ad15c"
   }
 }
