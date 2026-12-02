@@ -37,11 +37,11 @@ The analysis was developed and tested using Python 3.12.14.
 
 ### Required Python packages
 - pandas==3.0.6
-- numpy==[2.5.3]
-- matplotlib==[3.11.1]
-- scipy==[1.18.1]
-- statsmodels==[0.15.0]
-- openpyxl==[3.1.5]
+- numpy==2.5.3
+- matplotlib==3.11.1
+- scipy==1.18.1
+- statsmodels==0.15.0
+- openpyxl==3.1.5
 
 `openpyxl` is required to import the original INEGI Excel workbook.
 The analysis also uses `pathlib` and `warnings`, which are included in
@@ -188,7 +188,7 @@ The required order is therefore:
 
 ```text
 1. Install requirements.txt
-2. Place the raw Excel file in Project/data/data/Raw Data/
+2. Place the raw Excel file in Project/data/raw/
 3. Run Project/Code/Code.py
 4. Verify the clean data, CSV tables, figures, and forecast counts
 5. Render the Quarto dashboard
