@@ -1,6 +1,6 @@
-/* Burgundy navigation bar */
+/* Violet navigation bar */
 #quarto-header .navbar {
-  background-color: #800020 !important;
+  background-color: #702963!important;
 }
 
 /* White navigation text */
@@ -23,7 +23,7 @@
   fill: white !important;
   color: white !important;
 }
-/* Burgundy page and section titles */
+/* Violet page and section titles */
 .quarto-title-block .quarto-title .title,
 h1,
 h2,
@@ -31,24 +31,24 @@ h3,
 h4,
 h5,
 h6 {
-  color: #800020 !important;
+  color: #702963 !important;
 }
 /* Burgundy “On this page” menu */
 #toc-title,
 .sidebar nav[role="doc-toc"] a,
 #TOC .nav-link {
-  color: #800020 !important;
+  color: #702963 !important;
 }
 
 /* Burgundy active item and vertical line */
 .sidebar nav[role="doc-toc"] a.active,
 #TOC .nav-link.active {
-  color: #800020 !important;
-  border-left-color: #800020 !important;
+  color: #702963 !important;
+  border-left-color: #702963 !important;
 }
 
 /* Slightly lighter burgundy on hover */
 .sidebar nav[role="doc-toc"] a:hover,
 #TOC .nav-link:hover {
-  color: #a51c3a !important;
+  color: #8e4585  !important;
 }
