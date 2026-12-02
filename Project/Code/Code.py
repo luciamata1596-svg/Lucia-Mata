@@ -1005,6 +1005,141 @@ print(
 )
 # %%
 # =============================================================================
+# Table 3: Preferred ARIMA models
+# =============================================================================
+
+preferred_models = [
+    "ARIMA(0,0,1)",
+    "ARIMA(3,0,1)"
+]
+
+table_3_model_selection = (
+    ic_table
+    .set_index("Model")
+    .loc[
+        preferred_models,
+        ["p", "q", "AIC", "BIC", "Converged"]
+    ]
+    .reset_index()
+)
+
+table_3_model_selection[
+    ["AIC", "BIC"]
+] = table_3_model_selection[
+    ["AIC", "BIC"]
+].round(3)
+
+print("\nTable 3: Preferred ARIMA Models")
+print(table_3_model_selection)
+
+table_3_model_selection.to_csv(
+    OUTPUT_DIR / "Table 3 arima_model_selection_summary.csv",
+    index=False
+)
+# %%
+# =============================================================================
+# Tables A5 and A6: Complete ARIMA model results
+# =============================================================================
+
+from statsmodels.stats.diagnostic import acorr_ljungbox
+from statsmodels.stats.stattools import jarque_bera
+from statsmodels.tsa.stattools import (
+    breakvar_heteroskedasticity_test
+)
+
+
+def create_arima_results_table(model_result, model_name):
+    """Create a complete coefficient and diagnostics table."""
+
+    residuals = pd.Series(
+        np.asarray(model_result.resid)
+    ).dropna()
+
+    # Confidence intervals
+    confidence_intervals = np.asarray(
+        model_result.conf_int()
+    )
+
+    # Ljung–Box test reported in the model summary
+    ljung_box = acorr_ljungbox(
+        residuals,
+        lags=[1],
+        return_df=True
+    )
+
+    # Jarque–Bera normality test
+    jb_statistic, jb_pvalue, skewness, kurtosis = (
+        jarque_bera(residuals)
+    )
+
+    # Heteroskedasticity test
+    h_statistic, h_pvalue = (
+        breakvar_heteroskedasticity_test(residuals)
+    )
+
+    results_table = pd.DataFrame({
+        "Model": model_name,
+        "Dependent Variable": (
+            model_result.model.endog_names
+        ),
+        "Observations": int(model_result.nobs),
+        "Parameter": model_result.model.param_names,
+        "Coefficient": np.asarray(model_result.params),
+        "Std. Error": np.asarray(model_result.bse),
+        "z-statistic": np.asarray(model_result.tvalues),
+        "p-value": np.asarray(model_result.pvalues),
+        "CI Lower 2.5%": confidence_intervals[:, 0],
+        "CI Upper 97.5%": confidence_intervals[:, 1],
+        "Log Likelihood": model_result.llf,
+        "AIC": model_result.aic,
+        "BIC": model_result.bic,
+        "HQIC": model_result.hqic,
+        "Covariance Type": model_result.cov_type,
+        "Ljung-Box Q(1)": ljung_box.loc[1, "lb_stat"],
+        "Ljung-Box p-value": (
+            ljung_box.loc[1, "lb_pvalue"]
+        ),
+        "Jarque-Bera": jb_statistic,
+        "JB p-value": jb_pvalue,
+        "Heteroskedasticity H": h_statistic,
+        "H p-value": h_pvalue,
+        "Skewness": skewness,
+        "Kurtosis": kurtosis
+    })
+
+    return results_table
+
+
+# Table A5: AIC-selected ARIMA(3,0,1)
+table_a5 = create_arima_results_table(
+    model_aic,
+    "ARIMA(3,0,1)"
+)
+
+# Table A6: BIC-selected ARIMA(0,0,1)
+table_a6 = create_arima_results_table(
+    model_bic,
+    "ARIMA(0,0,1)"
+)
+
+print("\nTable A5: ARIMA(3,0,1) Results")
+print(table_a5.round(4))
+
+print("\nTable A6: ARIMA(0,0,1) Results")
+print(table_a6.round(4))
+
+# Export the tables
+table_a5.round(4).to_csv(
+    OUTPUT_DIR / "Table A5 arima_301_full_results.csv",
+    index=False
+)
+
+table_a6.round(4).to_csv(
+    OUTPUT_DIR / "Table A6 arima_001_full_results.csv",
+    index=False
+)
+# %%
+# =============================================================================
 # 17. Expanding-window out-of-sample forecasts
 # =============================================================================
 # Quarterly GDP growth with Quarter as the index
@@ -1144,6 +1279,74 @@ evaluation_check["First_Target"] = (
 )
 evaluation_check["Last_Target"] = (
     evaluation_check["Last_Target"].astype(str)
+)
+# %%
+# =============================================================================
+# Tables A8 and A9: First five one-quarter-ahead forecasts
+# =============================================================================
+
+first_five_h1 = (
+    forecast_results[
+        forecast_results["Horizon"] == 1
+    ]
+    .sort_values(["Target", "Origin"])
+    .head(5)
+    .reset_index(drop=True)
+)
+
+# Table A8: Actual values and forecasts
+table_a8 = (
+    first_five_h1[
+        [
+            "Horizon",
+            "Origin",
+            "Target",
+            "Actual",
+            "ARIMA_Forecast",
+            "Mean_Forecast"
+        ]
+    ]
+    .rename(columns={
+        "ARIMA_Forecast": "ARIMA Forecast",
+        "Mean_Forecast": "Mean Forecast"
+    })
+    .copy()
+)
+
+# Table A9: Forecast errors
+table_a9 = (
+    first_five_h1[
+        [
+            "ARIMA_Error",
+            "Mean_Error"
+        ]
+    ]
+    .rename(columns={
+        "ARIMA_Error": "ARIMA Error",
+        "Mean_Error": "Mean Error"
+    })
+    .copy()
+)
+
+# Convert quarterly periods to text for the CSV files
+for column in ["Origin", "Target"]:
+    table_a8[column] = table_a8[column].astype(str)
+
+print("\nTable A8: First Five One-Quarter-Ahead Forecasts")
+print(table_a8.round(6))
+
+print("\nTable A9: First Five One-Quarter-Ahead Forecast Errors")
+print(table_a9.round(6))
+
+# Export Tables A8 and A9
+table_a8.round(6).to_csv(
+    OUTPUT_DIR / "Table A8 first_five_forecasts.csv",
+    index=False
+)
+
+table_a9.round(6).to_csv(
+    OUTPUT_DIR / "Table A9 first_five_forecast_errors.csv",
+    index=False
 )
 # %%
 # =============================================================================
