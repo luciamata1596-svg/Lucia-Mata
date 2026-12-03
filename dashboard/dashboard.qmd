@@ -1,5 +1,4 @@
 ---
-
 format:
   dashboard:
     theme: [cosmo, dashboard-theme.scss]
