@@ -106,12 +106,14 @@ df["Quarter"] = pd.PeriodIndex(df["Quarter"], freq="Q")
 
 estimation_df = df.loc[
     df["Quarter"] <= pd.Period("2018Q4", freq="Q")
-].copy()
 tests = [
-    ("Log Real GDP", df["Log_Real_GDP"].dropna(), "ct"),
-    ("GDP Growth (%)", df["GDP_Growth"].dropna(), "c"),
-]
-
+    (
+        "Log Real GDP",
+        estimation_df["Log_Real_GDP"].dropna(),
+        "ct"
+    ),
+    ("GDP Growth (%)",
+        estimation_df["GDP_Growth"].dropna(),"c"),]
 rows = []
 for name, series, regression in tests:
     result = adfuller(series, regression=regression, autolag="AIC")
