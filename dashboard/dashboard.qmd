@@ -10,6 +10,13 @@ format:
 execute:
   echo: false
   warning: false    
+format:
+    dashboard:
+        nav-buttons:
+            -icon: github
+                href: https://luciamata1596-svg.github.io/Lucia-Mata/
+        -icon: file-earmark-text
+                href: https://luciamata1596-svg.github.io/Lucia-Mata/blob/main/Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf
 ---
 
 # Overview
