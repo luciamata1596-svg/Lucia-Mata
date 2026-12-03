@@ -10,7 +10,7 @@ format:
       - icon: github
         href: "https://github.com/luciamata1596-svg/Lucia-Mata"
       - icon: file-earmark-text
-        href: "https://github.com/luciamata1596-svg/Lucia-Mata/blob/main/Project/paper/.pdf"
+        href: "https://github.com/luciamata1596-svg/Lucia-Mata/blob/main/Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf"
 
 execute:
   echo: false
