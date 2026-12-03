@@ -1,22 +1,18 @@
 ---
-title: "ECON-5371 Project Dashboard"
-subtitle: "Forecasting Mexico’s Quarterly Real GDP Growth"
-author: "Lucia Mata"
+
 format:
   dashboard:
     theme: [cosmo, dashboard-theme.scss]
     scrolling: true
+    nav-buttons:
+      - icon: github
+        href: "https://github.com/luciamata1596-svg/Lucia-Mata"
+      - icon: file-earmark-text
+        href: "https://github.com/luciamata1596-svg/Lucia-Mata/blob/main/Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf"
 
 execute:
   echo: false
-  warning: false    
-format:
-    dashboard:
-        nav-buttons:
-            -icon: github
-                href: https://luciamata1596-svg.github.io/Lucia-Mata/
-        -icon: file-earmark-text
-                href: https://luciamata1596-svg.github.io/Lucia-Mata/blob/main/Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf
+  warning: false
 ---
 
 # Overview
