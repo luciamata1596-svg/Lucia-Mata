@@ -52,6 +52,6 @@ My research interests include marketing analytics, applied economics, time-serie
 ## Research Project
 
 ## Overview
-II developed a time-series forecasting project on Mexico’s Quarterly Real GDP growth as part of ECON-5371. A full description, methodology, and results are posted in my GitHub repository.
+I developed a time-series forecasting project on Mexico’s Quarterly Real GDP growth as part of ECON-5371. A full description, methodology, and results are posted in my GitHub repository.
 
 **GitHub Repository:** [View the GitHub repository](https://github.com/luciamata1596-svg/Lucia-Mata)
