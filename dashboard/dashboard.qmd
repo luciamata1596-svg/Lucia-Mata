@@ -325,4 +325,3 @@ display(HTML(dm_ex_covid.to_html(
     }
 )))
 ```
-## Row {height=55%}
