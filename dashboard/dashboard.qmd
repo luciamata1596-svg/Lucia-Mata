@@ -102,7 +102,11 @@ plt.show()
 from statsmodels.tsa.stattools import adfuller
 from tabulate import tabulate
 from IPython.display import Markdown
+df["Quarter"] = pd.PeriodIndex(df["Quarter"], freq="Q")
 
+estimation_df = df.loc[
+    df["Quarter"] <= pd.Period("2018Q4", freq="Q")
+].copy()
 tests = [
     ("Log Real GDP", df["Log_Real_GDP"].dropna(), "ct"),
     ("GDP Growth (%)", df["GDP_Growth"].dropna(), "c"),
