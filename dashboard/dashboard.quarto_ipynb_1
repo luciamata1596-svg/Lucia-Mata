@@ -27,7 +27,7 @@
         "\n",
         "## Row {height=20%}"
       ],
-      "id": "bd07d1c5"
+      "id": "485978ed"
     },
     {
       "cell_type": "code",
@@ -51,7 +51,7 @@
         "n_growth = df[\"GDP_Growth\"].dropna().shape[0]\n",
         "dict(value=f\"{n_growth:,}\")"
       ],
-      "id": "d64e0593",
+      "id": "0bc58f06",
       "execution_count": null,
       "outputs": []
     },
@@ -69,7 +69,7 @@
         "end_q = growth_df[\"Quarter\"].iloc[-1]\n",
         "dict(value=f\"{start_q}–{end_q}\")"
       ],
-      "id": "6fa68cda",
+      "id": "a4ccec95",
       "execution_count": null,
       "outputs": []
     },
@@ -86,7 +86,7 @@
         "\n",
         "dict(value=\"ARIMA (0,0,1), Historical Mean, Random Walk, and AR(1)\")"
       ],
-      "id": "9ad28110",
+      "id": "4208d565",
       "execution_count": null,
       "outputs": []
     },
@@ -96,7 +96,7 @@
       "source": [
         "## Row {height=55%}"
       ],
-      "id": "7cbcb76d"
+      "id": "2a31699d"
     },
     {
       "cell_type": "code",
@@ -128,7 +128,7 @@
         "plt.tight_layout()\n",
         "plt.show()"
       ],
-      "id": "dee7be6e",
+      "id": "489f7fc3",
       "execution_count": null,
       "outputs": []
     },
@@ -140,7 +140,7 @@
         "\n",
         "### Column {width=60%}"
       ],
-      "id": "c4f5f6f4"
+      "id": "b8e7af37"
     },
     {
       "cell_type": "code",
@@ -185,7 +185,7 @@
         ")\n",
         "Markdown(tabulate(adf_table, showindex=False, headers=adf_table.columns))"
       ],
-      "id": "bc21078b",
+      "id": "537d113b",
       "execution_count": null,
       "outputs": []
     },
@@ -197,7 +197,7 @@
         "\n",
         "### Column {width=100%}"
       ],
-      "id": "2e5a820f"
+      "id": "451794c6"
     },
     {
       "cell_type": "code",
@@ -225,7 +225,7 @@
         "\n",
         "display(HTML(table.to_html(index=False, escape=False)))"
       ],
-      "id": "ca3ce2a0",
+      "id": "fc8df85e",
       "execution_count": null,
       "outputs": []
     },
@@ -259,7 +259,7 @@
         "    \"Observations\", \"RMSE\", \"MAE\"\n",
         "])"
       ],
-      "id": "cee75b06",
+      "id": "85b00e62",
       "execution_count": null,
       "outputs": []
     },
@@ -273,7 +273,7 @@
         "\n",
         "### Full Sample"
       ],
-      "id": "1ab0fe8f"
+      "id": "abdf9be0"
     },
     {
       "cell_type": "code",
@@ -291,7 +291,7 @@
         "    formatters={\"RMSE\": \"{:.3f}\".format, \"MAE\": \"{:.3f}\".format}\n",
         ")))"
       ],
-      "id": "eb71d9e2",
+      "id": "41c43d6d",
       "execution_count": null,
       "outputs": []
     },
@@ -301,7 +301,7 @@
       "source": [
         "### Excluding COVID-19"
       ],
-      "id": "6a68995a"
+      "id": "7460470f"
     },
     {
       "cell_type": "code",
@@ -319,7 +319,7 @@
         "    formatters={\"RMSE\": \"{:.3f}\".format, \"MAE\": \"{:.3f}\".format}\n",
         ")))"
       ],
-      "id": "2556b63d",
+      "id": "90b8ab1f",
       "execution_count": null,
       "outputs": []
     },
@@ -329,7 +329,7 @@
       "source": [
         "# Actual and Forecasted Quarterly GDP Growth Graph"
       ],
-      "id": "f6b104ec"
+      "id": "831fc61d"
     },
     {
       "cell_type": "code",
@@ -376,7 +376,7 @@
         "fig.tight_layout()\n",
         "plt.show()"
       ],
-      "id": "e3ba2341",
+      "id": "7f8ea4e3",
       "execution_count": null,
       "outputs": []
     },
@@ -404,7 +404,7 @@
         "    \"DM-HLN Statistic\", \"p-value\", \"Conclusion\"\n",
         "])"
       ],
-      "id": "ee8d4535",
+      "id": "de414635",
       "execution_count": null,
       "outputs": []
     },
@@ -418,7 +418,7 @@
         "\n",
         "### Full Sample"
       ],
-      "id": "9eb78ee5"
+      "id": "74e9a3ef"
     },
     {
       "cell_type": "code",
@@ -438,7 +438,7 @@
         "    }\n",
         ")))"
       ],
-      "id": "812b85ca",
+      "id": "44e314ae",
       "execution_count": null,
       "outputs": []
     },
@@ -448,7 +448,7 @@
       "source": [
         "### Excluding COVID-19"
       ],
-      "id": "5fc00096"
+      "id": "732fc073"
     },
     {
       "cell_type": "code",
@@ -468,7 +468,7 @@
         "    }\n",
         ")))"
       ],
-      "id": "92a7491a",
+      "id": "f4529072",
       "execution_count": null,
       "outputs": []
     }
