@@ -733,7 +733,12 @@ print(stationarity_table.round(4))
 # 15. ARIMA model selection using AIC and BIC
 # =============================================================================
 
-# Quarterly GDP growth in the estimation sample, 1993Q2–2018Q4
+# %%
+# =============================================================================
+# 15. ARIMA model selection using AIC and BIC
+# =============================================================================
+
+# Quarterly GDP growth during the estimation period, 1993Q2–2018Q4
 estimation_data = (
     estimation_sample
     .set_index("Quarter")["GDP_Growth"]
@@ -744,13 +749,22 @@ estimation_data = (
 fitted_models = {}
 results = []
 
+# Estimate every ARIMA(p,0,q), where p and q range from 0 to 3
 for p in range(4):
     for q in range(4):
         try:
             fitted = ARIMA(
                 estimation_data,
-                order=(p, 0, q)
+                order=(p, 0, q),
+                trend="c"
             ).fit()
+
+            converged = bool(
+                fitted.mle_retvals.get(
+                    "converged",
+                    True
+                )
+            )
 
             fitted_models[(p, q)] = fitted
 
@@ -760,150 +774,157 @@ for p in range(4):
                 "q": q,
                 "AIC": fitted.aic,
                 "BIC": fitted.bic,
-                "Converged": fitted.mle_retvals.get(
-                    "converged", True
-                )
+                "Converged": converged
             })
 
         except Exception as error:  # noqa: BLE001
-            print(f"ARIMA({p},0,{q}) failed: {error}")
+            print(
+                f"ARIMA({p},0,{q}) failed: "
+                f"{type(error).__name__}: {error}"
+            )
 
+# Complete model-selection table
 ic_table = (
     pd.DataFrame(results)
     .sort_values("AIC")
     .reset_index(drop=True)
 )
 
-# Select the minimum-AIC specification
-aic_row = ic_table.loc[ic_table["AIC"].idxmin()]
+if ic_table.empty:
+    raise RuntimeError(
+        "No ARIMA models were estimated successfully."
+    )
+
+# Only converged models can be selected
+eligible_models = ic_table.loc[
+    ic_table["Converged"].eq(True)
+].copy()
+
+if eligible_models.empty:
+    raise RuntimeError(
+        "None of the estimated ARIMA models converged."
+    )
+
+# Lowest-AIC converged model
+aic_row = eligible_models.loc[
+    eligible_models["AIC"].idxmin()
+]
+
 aic_key = (
     int(aic_row["p"]),
     int(aic_row["q"])
 )
 
-# Select the minimum-BIC specification
-bic_row = ic_table.loc[ic_table["BIC"].idxmin()]
+# Lowest-BIC converged model
+bic_row = eligible_models.loc[
+    eligible_models["BIC"].idxmin()
+]
+
 bic_key = (
     int(bic_row["p"]),
     int(bic_row["q"])
 )
 
-# Reuse the models already estimated above
+# Reuse the models already fitted in the grid search
 model_aic = fitted_models[aic_key]
 model_bic = fitted_models[bic_key]
 
-print("\nARIMA model-selection results:")
-print(ic_table.round(3))
-
-print(
-    "\nModel selected by AIC:",
+# Labels used in later tables and figures
+aic_label = (
     f"ARIMA({aic_key[0]},0,{aic_key[1]})"
 )
 
-print(
-    "Model selected by BIC:",
+bic_label = (
     f"ARIMA({bic_key[0]},0,{bic_key[1]})"
 )
 
+# Display all model-selection results
+print("\nARIMA model-selection results:")
+print(
+    ic_table.round(3).to_string(index=False)
+)
+
+# Display excluded models
+nonconverged_models = ic_table.loc[
+    ~ic_table["Converged"]
+]
+
+if not nonconverged_models.empty:
+    print("\nModels excluded because they did not converge:")
+    print(
+        nonconverged_models[
+            ["Model", "AIC", "BIC"]
+        ]
+        .round(3)
+        .to_string(index=False)
+    )
+
+print("\nModel selected by AIC:", aic_label)
+print("Model selected by BIC:", bic_label)
 # %%
 # =============================================================================
 # 16. Residual diagnostics for the selected ARIMA models
 # =============================================================================
+resid_aic = model_aic.resid.dropna().copy()
+resid_bic = model_bic.resid.dropna().copy()
 
-print(model_aic.summary())
-print(model_bic.summary())
-from statsmodels.graphics.tsaplots import plot_acf
-from statsmodels.stats.diagnostic import acorr_ljungbox
-resid_aic = model_aic.resid.dropna()
-resid_bic = model_bic.resid.dropna()
+# Matplotlib requires dates instead of quarterly Period objects
+if isinstance(resid_aic.index, pd.PeriodIndex):
+    resid_aic.index = resid_aic.index.to_timestamp()
+
+if isinstance(resid_bic.index, pd.PeriodIndex):
+    resid_bic.index = resid_bic.index.to_timestamp()
 
 fig, axes = plt.subplots(2, 2, figsize=(10, 7))
 
-# AIC model residuals
-axes[0, 0].plot(resid_aic, color=EO_COPPER)
-axes[0, 0].axhline(0, color=EO_CHARCOAL, linestyle="--")
-axes[0, 0].set_title("ARIMA(3,0,1) Residuals")
-plot_acf(resid_aic, lags=20, ax=axes[0,1], zero=False, alpha=0.05, title="ACF-ARIMA(3,0,1) Residuals")
-# BIC model residuals
-axes[1, 0].plot(resid_bic, color=EO_SAGE)
-axes[1, 0].axhline(0, color=EO_CHARCOAL, linestyle="--")
-axes[1, 0].set_title("ARIMA(0,0,1) Residuals")
-plot_acf(resid_bic, lags=20, ax=axes[1,1], zero=False, alpha=0.05, title="ACF-ARIMA(0,0,1) Residuals")
-fig.tight_layout()
-fig.savefig(
-    OUTPUT_DIR / "Figure A1 Residual diagnostics for the ARIMA models.png",
-    dpi=300,
-    bbox_inches="tight"
+axes[0, 0].plot(
+    resid_aic.index,
+    resid_aic.to_numpy(),
+    color=EO_COPPER
 )
-plt.show()
-plt.close(fig)
-#Ljung–Box tests
-print("ARIMA(3,0,1):")
-print(
-    acorr_ljungbox(
-        resid_aic,
-        lags=[8, 12],
-        model_df=4,
-        return_df=True
-    )
+axes[0, 0].axhline(
+    0,
+    color=EO_CHARCOAL,
+    linestyle="--"
+)
+axes[0, 0].set_title(f"{aic_label} Residuals")
+
+plot_acf(
+    resid_aic.to_numpy(),
+    lags=20,
+    ax=axes[0, 1],
+    zero=False,
+    alpha=0.05,
+    title=f"ACF — {aic_label} Residuals"
 )
 
-print("\nARIMA(0,0,1):")
-print(
-    acorr_ljungbox(
-        resid_bic,
-        lags=[4, 8, 12],
-        model_df=1,
-        return_df=True
-    )
+axes[1, 0].plot(
+    resid_bic.index,
+    resid_bic.to_numpy(),
+    color=EO_SAGE
 )
-lb_aic = (
-    acorr_ljungbox(
-        resid_aic,
-        lags=[8, 12],
-        model_df=4,
-        return_df=True
-    )
-    .rename_axis("Lag")
-    .reset_index()
+axes[1, 0].axhline(
+    0,
+    color=EO_CHARCOAL,
+    linestyle="--"
 )
+axes[1, 0].set_title(f"{bic_label} Residuals")
 
-lb_aic.insert(0, "Model", "ARIMA(3,0,1)")
-
-lb_bic = (
-    acorr_ljungbox(
-        resid_bic,
-        lags=[4, 8, 12],
-        model_df=1,
-        return_df=True
-    )
-    .rename_axis("Lag")
-    .reset_index()
+plot_acf(
+    resid_bic.to_numpy(),
+    lags=20,
+    ax=axes[1, 1],
+    zero=False,
+    alpha=0.05,
+    title=f"ACF — {bic_label} Residuals"
 )
-
-lb_bic.insert(0, "Model", "ARIMA(0,0,1)")
-
-ljung_box_table = pd.concat(
-    [lb_aic, lb_bic],
-    ignore_index=True
-)
-
-ljung_box_table = ljung_box_table.rename(columns={
-    "lb_stat": "Q-statistic",
-    "lb_pvalue": "p-value"
-})
-
-ljung_box_table["Conclusion (10%)"] = np.where(
-    ljung_box_table["p-value"] < 0.10,
-    "Reject no-autocorrelation null",
-    "Fail to reject no-autocorrelation null"
-)
-
-print(ljung_box_table.round(4))
 # %%
 # =============================================================================
 # 17. ARIMA model comparison and residual-diagnostics table
 # =============================================================================
+
+from statsmodels.stats.diagnostic import acorr_ljungbox
+
 
 def format_pvalue(p_value):
     """Format p-values for the coefficient column."""
@@ -940,26 +961,34 @@ def format_coefficients(model_result, coefficient_names):
     return "; ".join(formatted_results)
 
 
-# Ljung–Box results for the two models
+# =============================================================================
+# Ljung–Box tests
+# =============================================================================
+
+# ARIMA(3,0,1): p + q = 4
 lb_arima_301 = acorr_ljungbox(
-    resid_aic,
+    resid_aic.to_numpy(),
     lags=[8, 12],
     model_df=4,
     return_df=True
 )
 
+# ARIMA(0,0,1): p + q = 1
 lb_arima_001 = acorr_ljungbox(
-    resid_bic,
-    lags=[8, 12],
+    resid_bic.to_numpy(),
+    lags=[4, 8, 12],
     model_df=1,
     return_df=True
 )
 
 
-# Main comparison table
+# =============================================================================
+# Main ARIMA comparison table
+# =============================================================================
+
 arima_comparison_table = pd.DataFrame([
     {
-        "Model": "ARIMA(3,0,1)",
+        "Model": aic_label,
         "Dynamic coefficients (estimate; p-value)": (
             format_coefficients(
                 model_aic,
@@ -981,7 +1010,7 @@ arima_comparison_table = pd.DataFrame([
         )
     },
     {
-        "Model": "ARIMA(0,0,1)",
+        "Model": bic_label,
         "Dynamic coefficients (estimate; p-value)": (
             format_coefficients(
                 model_bic,
@@ -1001,9 +1030,58 @@ arima_comparison_table = pd.DataFrame([
     }
 ])
 
+print("\nARIMA model comparison and diagnostics:")
 print(
     arima_comparison_table
     .round(3)
+    .to_string(index=False)
+)
+
+
+# =============================================================================
+# Complete Ljung–Box diagnostics table
+# =============================================================================
+
+lb_aic_table = (
+    lb_arima_301
+    .rename_axis("Lag")
+    .reset_index()
+)
+
+lb_aic_table.insert(
+    0,
+    "Model",
+    aic_label
+)
+
+lb_bic_table = (
+    lb_arima_001
+    .rename_axis("Lag")
+    .reset_index()
+)
+
+lb_bic_table.insert(
+    0,
+    "Model",
+    bic_label
+)
+
+ljung_box_table = pd.concat(
+    [lb_aic_table, lb_bic_table],
+    ignore_index=True
+)
+
+ljung_box_table = ljung_box_table.rename(
+    columns={
+        "lb_stat": "Q-statistic",
+        "lb_pvalue": "p-value"
+    }
+)
+
+print("\nLjung–Box residual diagnostic tests:")
+print(
+    ljung_box_table
+    .round(4)
     .to_string(index=False)
 )
 # %%
