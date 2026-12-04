@@ -732,6 +732,15 @@ print(stationarity_table.round(4))
 # =============================================================================
 # 15. ARIMA model selection using AIC and BIC
 # =============================================================================
+
+# Quarterly GDP growth in the estimation sample, 1993Q2–2018Q4
+estimation_data = (
+    estimation_sample
+    .set_index("Quarter")["GDP_Growth"]
+    .dropna()
+    .astype(float)
+)
+
 fitted_models = {}
 results = []
 
@@ -756,19 +765,51 @@ for p in range(4):
                 )
             })
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             print(f"ARIMA({p},0,{q}) failed: {error}")
 
-ic_table = pd.DataFrame(results)
+ic_table = (
+    pd.DataFrame(results)
+    .sort_values("AIC")
+    .reset_index(drop=True)
+)
+
+# Select the minimum-AIC specification
+aic_row = ic_table.loc[ic_table["AIC"].idxmin()]
+aic_key = (
+    int(aic_row["p"]),
+    int(aic_row["q"])
+)
+
+# Select the minimum-BIC specification
+bic_row = ic_table.loc[ic_table["BIC"].idxmin()]
+bic_key = (
+    int(bic_row["p"]),
+    int(bic_row["q"])
+)
+
+# Reuse the models already estimated above
+model_aic = fitted_models[aic_key]
+model_bic = fitted_models[bic_key]
+
+print("\nARIMA model-selection results:")
+print(ic_table.round(3))
+
+print(
+    "\nModel selected by AIC:",
+    f"ARIMA({aic_key[0]},0,{aic_key[1]})"
+)
+
+print(
+    "Model selected by BIC:",
+    f"ARIMA({bic_key[0]},0,{bic_key[1]})"
+)
+
 # %%
 # =============================================================================
-# 16. Residual diagnostics for the AIC-selected ARIMA(3,0,1) 
-# and BIC-selected ARIMA(0,0,1)
+# 16. Residual diagnostics for the selected ARIMA models
 # =============================================================================
-#AIC selected model
-model_aic = ARIMA(growth, order=(3,0,1), trend="c").fit()
-#BIC selected model
-model_bic = ARIMA(growth, order=(0,0,1), trend="c").fit()
+
 print(model_aic.summary())
 print(model_bic.summary())
 from statsmodels.graphics.tsaplots import plot_acf
