@@ -55,7 +55,7 @@ values = pd.to_numeric(
     errors="coerce"
 ).dropna()
 
-# The data begin in 1993 Q1
+# The data begins in 1993 Q1
 quarters = pd.period_range(
     start="1993Q1",
     periods=len(values),
@@ -417,10 +417,10 @@ print(
 # =============================================================================
 # 12. Structural-break test: Chow test at 2020 Q2
 # =============================================================================
-# Prepare Mexico's quarterly GDP-growth series
+# Prepared Mexico's quarterly GDP-growth series
 df = analysis_data[["Quarter", "GDP_Growth"]].copy()
 
-# Create two GDP-growth lags
+# Created two GDP-growth lags
 df["GDP_Growth_lag1"] = df["GDP_Growth"].shift(1)
 df["GDP_Growth_lag2"] = df["GDP_Growth"].shift(2)
 
@@ -429,7 +429,7 @@ df = df.dropna().reset_index(drop=True)
 # Suspected COVID-19 break
 BREAK = pd.Period("2020Q2", freq="Q")
 
-# Intercept plus two AR lags
+# Intercepted plus two AR lags
 k = 3
 
 # Dummy equals 1 beginning in 2020 Q2
@@ -899,7 +899,7 @@ ljung_box_table["Conclusion (10%)"] = np.where(
 print(ljung_box_table.round(4))
 # %%
 # =============================================================================
-# ARIMA model comparison and residual-diagnostics table
+# 17. ARIMA model comparison and residual-diagnostics table
 # =============================================================================
 
 def format_pvalue(p_value):
@@ -1005,7 +1005,7 @@ print(
 )
 # %%
 # =============================================================================
-# Table 3: Preferred ARIMA models
+# 18. Table 3: Preferred ARIMA models
 # =============================================================================
 
 preferred_models = [
@@ -1038,7 +1038,7 @@ table_3_model_selection.to_csv(
 )
 # %%
 # =============================================================================
-# Tables A5 and A6: Complete ARIMA model results
+# 19. Tables A5 and A6: Complete ARIMA model results
 # =============================================================================
 def create_arima_results_table(model_result, model_name):
     """Create a complete coefficient and diagnostics table."""
@@ -1145,7 +1145,7 @@ table_a6.round(4).to_csv(
 )
 # %%
 # =============================================================================
-# 17. Expanding-window out-of-sample forecasts
+# 20. Expanding-window out-of-sample forecasts
 # =============================================================================
 # Quarterly GDP growth with Quarter as the index
 y = (
@@ -1256,7 +1256,7 @@ forecast_results = (
 print(forecast_results.head())
 # %%
 # =============================================================================
-# 18.  Check the evaluation sample
+# 21.  Check the evaluation sample
 # =============================================================================
 for h in horizons:
     results_h = forecast_results[
@@ -1286,7 +1286,7 @@ evaluation_check["Last_Target"] = (
     evaluation_check["Last_Target"].astype(str)
 )# %%
 # =============================================================================
-# Tables A8 and A9: First five one-quarter-ahead forecasts
+# 22. Tables A8 and A9: First five one-quarter-ahead forecasts
 # =============================================================================
 
 first_five_h1 = (
@@ -1354,7 +1354,7 @@ table_a9.round(6).to_csv(
 )
 # %%
 # =============================================================================
-# 19. Forecast accuracy: RMSE and MAE
+# 23. Forecast accuracy: RMSE and MAE
 # =============================================================================
 
 def rmse(errors):
@@ -1408,7 +1408,7 @@ print("Forecast accuracy:")
 print(accuracy_table.round(3))
 # %%
 # =============================================================================
-# 20. Forecast accuracy with and without the COVID-19 period
+# 24. Forecast accuracy with and without the COVID-19 period
 # =============================================================================
 
 # Ensure Target is stored as a quarterly period
@@ -1502,7 +1502,7 @@ covid_comparison = pd.concat(
 print(covid_comparison.round(3))
 # %%
 # =============================================================================
-# 21. Diebold-Mariano tests with HLN small-sample correction
+# 25. Diebold-Mariano tests with HLN small-sample correction
 # =============================================================================
 def dm_test_nw_hln(e1,e2, h, power=2):
 # DM test using the Newey-West procedure plus the HLN small-sample correction.
@@ -1700,7 +1700,7 @@ plt.show()
 plt.close(fig)
 # %%
 # =============================================================================
-# Out-of-sample forecast graph excluding COVID-19 target quarters
+# 26. Out-of-sample forecast graph excluding COVID-19 target quarters
 # =============================================================================
 
 plot_data = forecast_results.copy()
@@ -1892,7 +1892,7 @@ for file in sorted(OUTPUT_DIR.glob("*.csv")):
     print(file.name)
 # %%
 # =============================================================================
-# Export all tables as separate CSV files
+# 27. Export all tables as separate CSV files
 # =============================================================================
 import sys
 from importlib.metadata import version
