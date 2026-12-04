@@ -732,72 +732,34 @@ print(stationarity_table.round(4))
 # =============================================================================
 # 15. ARIMA model selection using AIC and BIC
 # =============================================================================
-growth = estimation_sample["GDP_Growth"].dropna()
-
-model_results = []
+fitted_models = {}
+results = []
 
 for p in range(4):
     for q in range(4):
-
         try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
+            fitted = ARIMA(
+                estimation_data,
+                order=(p, 0, q)
+            ).fit()
 
-                model = ARIMA(
-                    growth,
-                    order=(p, 0, q),
-                    trend="c",
-                    enforce_stationarity=True,
-                    enforce_invertibility=True
-                ).fit()
+            fitted_models[(p, q)] = fitted
 
-            converged = model.mle_retvals.get(
-                "converged",
-                True
-            )
-
-            if converged:
-                model_results.append({
-                    "Model": f"ARIMA({p},0,{q})",
-                    "p": p,
-                    "q": q,
-                    "AIC": model.aic,
-                    "BIC": model.bic,
-                    "Converged": converged
-                })
-
-            else:
-                print(
-                    f"ARIMA({p},0,{q}) did not converge "
-                    "and was excluded."
+            results.append({
+                "Model": f"ARIMA({p},0,{q})",
+                "p": p,
+                "q": q,
+                "AIC": fitted.aic,
+                "BIC": fitted.bic,
+                "Converged": fitted.mle_retvals.get(
+                    "converged", True
                 )
+            })
 
         except Exception as error:
-            print(
-                f"ARIMA({p},0,{q}) could not be estimated: "
-                f"{error}"
-            )
+            print(f"ARIMA({p},0,{q}) failed: {error}")
 
-ic_table = (
-    pd.DataFrame(model_results)
-    .sort_values("BIC")
-    .reset_index(drop=True)
-)
-
-print(ic_table.round(3))
-best_aic = ic_table.loc[
-    ic_table["AIC"].idxmin()
-]
-
-best_bic = ic_table.loc[
-    ic_table["BIC"].idxmin()
-]
-
-print("\nModel selected by AIC:")
-print(best_aic)
-
-print("\nModel selected by BIC:")
-print(best_bic)
+ic_table = pd.DataFrame(results)
 # %%
 # =============================================================================
 # 16. Residual diagnostics for the AIC-selected ARIMA(3,0,1) 
