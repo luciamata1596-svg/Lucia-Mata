@@ -1,7 +1,9 @@
 **Dashboard:** https://luciamata1596-svg.github.io/Lucia-Mata/dashboard/dashboard.html
+**Final Paper:** [Download PDF](Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf)
 # Lucia Mata — Personal Website
 Source code for my personal website, built with Quarto and
 deployed via GitHub Pages.
+
 **Live site:** https://luciamata1596-svg.github.io/Lucia-Mata/
 ## Built with
 - [Quarto](https://quarto.org)

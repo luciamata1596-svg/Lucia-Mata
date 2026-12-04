@@ -12,4 +12,4 @@ This project compares Autoregressive Integrated Moving Average (ARIMA) (0,0,1) m
 
 ## Final Paper
 
-[**Download final paper project**](paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf)
+[**Download final paper project**](Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf)
