@@ -126,9 +126,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#lucia-mata-personal-website" id="toc-lucia-mata-personal-website" class="nav-link active" data-scroll-target="#lucia-mata-personal-website">Lucia Mata — Personal Website</a>
-  <ul class="collapse">
-  <li><a href="#software-requirements" id="toc-software-requirements" class="nav-link" data-scroll-target="#software-requirements">Software Requirements</a>
+  <li><a href="#software-requirements" id="toc-software-requirements" class="nav-link active" data-scroll-target="#software-requirements">Software Requirements</a>
   <ul class="collapse">
   <li><a href="#required-python-packages" id="toc-required-python-packages" class="nav-link" data-scroll-target="#required-python-packages">Required Python packages</a></li>
   </ul></li>
@@ -145,7 +143,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#replication-order" id="toc-replication-order" class="nav-link" data-scroll-target="#replication-order">Replication order</a></li>
   <li><a href="#folder-structure" id="toc-folder-structure" class="nav-link" data-scroll-target="#folder-structure">Folder structure:</a></li>
   </ul></li>
-  </ul></li>
   </ul>
 </nav>
     </div>
@@ -155,10 +152,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<section id="lucia-mata-personal-website" class="level1">
-<h1>Lucia Mata — Personal Website</h1>
-<p>Source code for my personal website, built with Quarto and deployed via GitHub Pages. <strong>Live site:</strong> https://luciamata1596-svg.github.io/Lucia-Mata/ ## Built with - <a href="https://quarto.org">Quarto</a> - GitHub Pages ## Structure - <code>index.qmd</code> — home page (CV, research interests, skills, contact) - <code>project.qmd</code> — research project page - <code>files/</code> — downloadable CV - <code>images/</code> — headshot and other images - <code>docs/</code> — rendered site (published output, do not edit directly) ### Dashboard Dashboard link: https://luciamata1596-svg.github.io/Lucia-Mata/dashboard/dashboard.html ## Research Project: Forecasting Mexico’s Quarterly Real GDP Growth This project analyzes whether ARIMA (0,0,1) produces more accurate one- and four-quarter-ahead forecasts of Mexico’s quarterly real GDP growth than historical-mean, random-walk, and AR(1) benchmarks. It also examines whether the results change after excluding the COVID-19 target quarters from 2020 Q2 through 2021 Q1. Forecast accuracy is determined by comparing RMSE and MAE, as well as DM-HLN tests, for the four forecasting methods. GDP forecasts help us understand future economic conditions, and a complicated model is valuable only if it outperforms a simple benchmark. Forecast accuracy results showed that the ARIMA (0,0,1) model did not consistently outperform the benchmarks, and the DM-HLN tests found no statistically significant difference; limitations include the short evaluation sample and structural breaks. ## Data sources</p>
-<p>The data observed for this project comes from the Instituto Nacional de EstadÃ­stica y GeografÃ­a (INEGI) website. The data set series has GDP at market prices, it is seasonally adjusted, and the values are measured in millions of pesos at 2018 prices. The data set begins at the first quarter of 1993 and ends at the second quarter of 2026. For the analysis of this research only the data from the first quarter of 1993 through the last quarter of 2025 would be observed giving a total of 132 observations. The initial model will be estimated by using the data from the last quarter of 2018, while the periods from the first quarter of 2019 to the last quarter of 2025 would be used for out- of-sample forecast evaluation.</p>
+<p><strong>Dashboard:</strong> https://luciamata1596-svg.github.io/Lucia-Mata/dashboard/dashboard.html</p>
+<p><strong>Final Paper:</strong> <a href="Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf"><strong>Download final paper project</strong></a> # Lucia Mata — Personal Website Source code for my personal website, built with Quarto and deployed via GitHub Pages.</p>
+<p><strong>Live site:</strong> https://luciamata1596-svg.github.io/Lucia-Mata/ ## Built with - <a href="https://quarto.org">Quarto</a> - GitHub Pages ## Structure - <code>index.qmd</code> — home page (CV, research interests, skills, contact) - <code>project.qmd</code> — research project page - <code>files/</code> — downloadable CV - <code>images/</code> — headshot and other images - <code>docs/</code> — rendered site (published output, do not edit directly) ## Research Project: Forecasting Mexico’s Quarterly Real GDP Growth This project analyzes whether ARIMA (0,0,1) produces more accurate one- and four-quarter-ahead forecasts of Mexico’s quarterly real GDP growth than historical-mean, random-walk, and AR(1) benchmarks. It also examines whether the results change after excluding the COVID-19 target quarters from 2020 Q2 through 2021 Q1. Forecast accuracy is determined by comparing RMSE and MAE, as well as DM-HLN tests, for the four forecasting methods. GDP forecasts help us understand future economic conditions, and a complicated model is valuable only if it outperforms a simple benchmark. Forecast accuracy results showed that the ARIMA (0,0,1) model did not consistently outperform the benchmarks, and the DM-HLN tests found no statistically significant difference; limitations include the short evaluation sample and structural breaks. ## Data sources</p>
+<p>The data observed for this project comes from the Instituto Nacional de Estadística y Geografía (INEGI) website. The data set series has GDP at market prices, it is seasonally adjusted, and the values are measured in millions of pesos at 2018 prices. The data set begins at the first quarter of 1993 and ends at the second quarter of 2026. For the analysis of this research only the data from the first quarter of 1993 through the last quarter of 2025 would be observed giving a total of 132 observations. The initial model will be estimated by using the data from the last quarter of 2018, while the periods from the first quarter of 2019 to the last quarter of 2025 would be used for out- of-sample forecast evaluation.</p>
 <p>Website page: https://www.inegi.org.mx/programas/pib/2018/#tabulados</p>
 <p>Data set link: https://www.inegi.org.mx/contenidos/programas/pib/2018/tabulados/des/pibt_cte_valor.xlsx</p>
 <section id="software-requirements" class="level2">
@@ -167,12 +164,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="required-python-packages" class="level3">
 <h3 class="anchored" data-anchor-id="required-python-packages">Required Python packages</h3>
 <ul>
-<li>pandas==[3.0.6]</li>
-<li>numpy==[2.5.3]</li>
-<li>matplotlib==[3.11.1]</li>
-<li>scipy==[1.18.1]</li>
-<li>statsmodels==[0.15.0]</li>
-<li>openpyxl==[3.1.5]</li>
+<li>pandas==3.0.6</li>
+<li>numpy==2.5.3</li>
+<li>matplotlib==3.11.1</li>
+<li>scipy==1.18.1</li>
+<li>statsmodels==0.15.0</li>
+<li>openpyxl==3.1.5</li>
 </ul>
 <p><code>openpyxl</code> is required to import the original INEGI Excel workbook. The analysis also uses <code>pathlib</code> and <code>warnings</code>, which are included in the Python standard library and do not require separate installation.</p>
 <p>The required packages can be installed from the project root with:</p>
@@ -191,7 +188,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="step-2-confirm-the-raw-data-location" class="level3">
 <h3 class="anchored" data-anchor-id="step-2-confirm-the-raw-data-location">Step 2: Confirm the raw data location</h3>
 <p>Place the original, unmodified INEGI workbook at:</p>
-<pre class="text"><code>Project/data/data/Raw Data/pibt_cte_valor.xlsx</code></pre>
+<pre class="text"><code>Project/data/raw/pibt_cte_valor.xlsx</code></pre>
 <p>The Excel workbook must contain the worksheet named <code>desest-valor</code>.</p>
 </section>
 <section id="step-3-run-the-python-analysis" class="level3">
@@ -218,7 +215,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="step-4-check-the-clean-data-output" class="level3">
 <h3 class="anchored" data-anchor-id="step-4-check-the-clean-data-output">Step 4: Check the clean-data output</h3>
 <p>The script creates:</p>
-<pre class="text"><code>Project/data/data/Clean Data/mexico_gdp_clean.csv</code></pre>
+<pre class="text"><code>Project/data/clean/mexico_gdp_clean.csv</code></pre>
 <p>This file contains:</p>
 <ul>
 <li><code>Quarter</code></li>
@@ -230,7 +227,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="step-5-check-the-table-outputs" class="level3">
 <h3 class="anchored" data-anchor-id="step-5-check-the-table-outputs">Step 5: Check the table outputs</h3>
-<p>The following files are created in <code>Project/Output/</code>:</p>
+<p>The following files are created in <code>Project/output/</code>:</p>
 <pre class="text"><code>summary_statistics.csv
 chow_gfc.csv
 chow_covid.csv
@@ -239,8 +236,6 @@ stationarity_tests.csv
 arima_model_selection.csv
 ljung_box_tests.csv
 arima_model_comparison_diagnostics.csv
-arima_301_full_results.csv
-arima_001_full_results.csv
 evaluation_sample.csv
 forecast_accuracy.csv
 forecast_accuracy_covid_comparison.csv
@@ -250,12 +245,13 @@ forecast_results.csv</code></pre>
 </section>
 <section id="step-6-check-the-figure-outputs" class="level3">
 <h3 class="anchored" data-anchor-id="step-6-check-the-figure-outputs">Step 6: Check the figure outputs</h3>
-<p>The following figures are created in <code>Project/Output/</code>:</p>
+<p>The following figures are created in <code>Project/output/</code>:</p>
 <pre class="text"><code>Figure 1 Mexico’s seasonally adjusted quarterly real GDP.png
 Figure 2 Mexico’s log real GDP and Mexico’s quarterly real GDP growth rate.png
 Figure 3 ACF and PACF graphs.png
 Figure 4 Actual and out-of-sample forecasts of Mexico’s quarterly real GDP growth.png
-Figure A1 Residual diagnostics for the ARIMA(0,0,1) model.png</code></pre>
+Figure 5 Forecasts excluding COVID-19 target quarters.png
+Figure A1 Residual diagnostics for the ARIMA models.png</code></pre>
 </section>
 <section id="step-7-verify-the-forecast-sample" class="level3">
 <h3 class="anchored" data-anchor-id="step-7-verify-the-forecast-sample">Step 7: Verify the forecast sample</h3>
@@ -281,7 +277,7 @@ Figure A1 Residual diagnostics for the ARIMA(0,0,1) model.png</code></pre>
 <h3 class="anchored" data-anchor-id="replication-order">Replication order</h3>
 <p>The required order is therefore:</p>
 <pre class="text"><code>1. Install requirements.txt
-2. Place the raw Excel file in Project/data/data/Raw Data/
+2. Place the raw Excel file in Project/data/raw/
 3. Run Project/Code/Code.py
 4. Verify the clean data, CSV tables, figures, and forecast counts
 5. Render the Quarto dashboard</code></pre>
@@ -290,16 +286,15 @@ Figure A1 Residual diagnostics for the ARIMA(0,0,1) model.png</code></pre>
 <section id="folder-structure" class="level3">
 <h3 class="anchored" data-anchor-id="folder-structure">Folder structure:</h3>
 <ul>
-<li><code>Project/data/data/Raw Data/</code> — original INEGI workbook.</li>
-<li><code>Project/data/data/Clean Data/</code> — cleaned quarterly GDP data.</li>
+<li><code>Project/data/raw/</code> — original INEGI workbook.</li>
+<li><code>Project/data/clean/</code> — cleaned quarterly GDP data.</li>
 <li>Project/Code/ — Python scripts used for this project.</li>
-<li>Project/Output/ — figures, CSV tables, and other outputs generated by the Python code.</li>
-<li>paper/ — Final PDF file of the research project.</li>
+<li>Project/output/ — figures, CSV tables, and other outputs generated by the Python code.</li>
+<li>Project/paper/ — Final PDF file of the research project.</li>
 <li>dashboard/ — Quarto dashboard files.</li>
 </ul>
 
 
-</section>
 </section>
 </section>
 
