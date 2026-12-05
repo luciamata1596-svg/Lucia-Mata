@@ -1,7 +1,5 @@
 /.quarto/
 **/*.quarto_ipynb
-/.quarto/
-**/*.quarto_ipynb
 /.Rhistory
 /_site/
 /dashboard/project-cache/
