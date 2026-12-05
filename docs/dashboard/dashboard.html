@@ -160,7 +160,7 @@ Mexico Real GDP and Quarterly Growth
 <div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-columns: minmax(3em, 60fr);
 grid-auto-rows: minmax(0, 1fr);">
 <div class="html-fill-item html-fill-container bslib-grid" style="display: grid; grid-template-rows: minmax(3em, max-content); grid-auto-columns: minmax(0, 1fr);">
-<div class="card cell html-fill-item html-fill-container bslib-card" data-title="Stationarity (ADF Test)" data-fill="false" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
+<div class="card cell html-fill-item html-fill-container bslib-card" data-fill="false" data-title="Stationarity (ADF Test)" data-bslib-card-init="" data-require-bs-caller="card()" data-full-screen="false">
 <div class="card-header"><div class="card-title"><span style="display: inline">
 Stationarity (ADF Test)
 </span></div></div>
@@ -171,7 +171,7 @@ Stationarity (ADF Test)
 <tr class="header">
 <th style="text-align: left;">Series</th>
 <th style="text-align: right;">ADF statistic</th>
-<th style="text-align: right;">p-value</th>
+<th style="text-align: left;">p-value</th>
 <th style="text-align: right;">Lags</th>
 <th style="text-align: left;">Conclusion</th>
 </tr>
@@ -180,14 +180,14 @@ Stationarity (ADF Test)
 <tr class="odd">
 <td style="text-align: left;">Log Real GDP</td>
 <td style="text-align: right;">-2.37</td>
-<td style="text-align: right;">0.3959</td>
+<td style="text-align: left;">0.3959</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: left;">Do not reject unit root</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">GDP Growth (%)</td>
 <td style="text-align: right;">-7.324</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: left;">&lt;0.001</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: left;">Stationary</td>
 </tr>
@@ -227,29 +227,29 @@ ARIMA Model Comparison and Residual Diagnostics
 <th data-quarto-table-cell-role="th">Dynamic coefficients (estimate; p-value)</th>
 <th data-quarto-table-cell-role="th">AIC</th>
 <th data-quarto-table-cell-role="th">BIC</th>
-<th data-quarto-table-cell-role="th">LB p, lag 8</th>
-<th data-quarto-table-cell-role="th">LB p, lag 12</th>
+<th data-quarto-table-cell-role="th">LB p-value, lag 8</th>
+<th data-quarto-table-cell-role="th">LB p-value, lag 12</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>ARIMA(3,0,1)</td>
-<td>AR1: −0.439 (&lt;.001)<br>
+<td>AR1: -0.439 (&lt;.001)<br>
 AR2: 0.137 (.056)<br>
-AR3: −0.185 (.221)<br>
+AR3: -0.185 (.221)<br>
 MA1: 1.000 (.960)</td>
 <td>347.112</td>
 <td>362.920</td>
-<td>.489</td>
-<td>.636</td>
+<td>0.489</td>
+<td>0.636</td>
 </tr>
 <tr class="even">
 <td>ARIMA(0,0,1)</td>
 <td>MA1: 0.508 (&lt;.001)</td>
 <td>347.836</td>
 <td>355.740</td>
-<td>.474</td>
-<td>.647</td>
+<td>0.474</td>
+<td>0.647</td>
 </tr>
 </tbody>
 </table>
@@ -294,7 +294,7 @@ Forecast Accuracy — Full Sample
 </thead>
 <tbody>
 <tr class="odd">
-<td>ARIMA (0,0,1)</td>
+<td>ARIMA(0,0,1)</td>
 <td>1</td>
 <td>28</td>
 <td>6.327</td>
@@ -315,14 +315,14 @@ Forecast Accuracy — Full Sample
 <td>3.038</td>
 </tr>
 <tr class="even">
-<td>AR (1)</td>
+<td>AR(1)</td>
 <td>1</td>
 <td>28</td>
 <td>6.439</td>
 <td>2.451</td>
 </tr>
 <tr class="odd">
-<td>ARIMA (0,0,1)</td>
+<td>ARIMA(0,0,1)</td>
 <td>4</td>
 <td>25</td>
 <td>5.227</td>
@@ -343,7 +343,7 @@ Forecast Accuracy — Full Sample
 <td>3.801</td>
 </tr>
 <tr class="even">
-<td>AR (1)</td>
+<td>AR(1)</td>
 <td>4</td>
 <td>25</td>
 <td>5.250</td>
@@ -381,7 +381,7 @@ Forecast Accuracy — Excluding 2020 Q2–2021 Q1
 </thead>
 <tbody>
 <tr class="odd">
-<td>ARIMA (0,0,1)</td>
+<td>ARIMA(0,0,1)</td>
 <td>1</td>
 <td>24</td>
 <td>0.699</td>
@@ -402,14 +402,14 @@ Forecast Accuracy — Excluding 2020 Q2–2021 Q1
 <td>0.674</td>
 </tr>
 <tr class="even">
-<td>AR (1)</td>
+<td>AR(1)</td>
 <td>1</td>
 <td>24</td>
 <td>0.684</td>
 <td>0.570</td>
 </tr>
 <tr class="odd">
-<td>ARIMA (0,0,1)</td>
+<td>ARIMA(0,0,1)</td>
 <td>4</td>
 <td>21</td>
 <td>0.788</td>
@@ -430,7 +430,7 @@ Forecast Accuracy — Excluding 2020 Q2–2021 Q1
 <td>2.523</td>
 </tr>
 <tr class="even">
-<td>AR (1)</td>
+<td>AR(1)</td>
 <td>4</td>
 <td>21</td>
 <td>0.952</td>
@@ -499,7 +499,7 @@ DM-HLN Tests — Full Sample
 <th data-quarto-table-cell-role="th">Observations</th>
 <th data-quarto-table-cell-role="th">DM-HLN Statistic</th>
 <th data-quarto-table-cell-role="th">p-value</th>
-<th data-quarto-table-cell-role="th">Conclusion</th>
+<th data-quarto-table-cell-role="th">Decision (10%)</th>
 </tr>
 </thead>
 <tbody>
@@ -579,7 +579,7 @@ DM-HLN Tests — Excluding COVID-19
 <th data-quarto-table-cell-role="th">Observations</th>
 <th data-quarto-table-cell-role="th">DM-HLN Statistic</th>
 <th data-quarto-table-cell-role="th">p-value</th>
-<th data-quarto-table-cell-role="th">Conclusion</th>
+<th data-quarto-table-cell-role="th">Decision (10%)</th>
 </tr>
 </thead>
 <tbody>
