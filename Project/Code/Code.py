@@ -1969,3 +1969,26 @@ table_a7.round(4).to_csv(
     OUTPUT_DIR / "Table A7 ljung_box_tests.csv",
     index=False
 )
+# Tables A5 and A6
+table_a5.round(4).to_csv(
+    OUTPUT_DIR / "Table A5 arima_301_full_results.csv",
+    index=False
+)
+
+table_a6.round(4).to_csv(
+    OUTPUT_DIR / "Table A6 arima_001_full_results.csv",
+    index=False
+)
+
+# Detailed forecasts required by the dashboard
+forecast_results_export = forecast_results.copy()
+
+for column in ["Origin", "Target"]:
+    forecast_results_export[column] = (
+        forecast_results_export[column].astype(str)
+    )
+
+forecast_results_export.round(6).to_csv(
+    OUTPUT_DIR / "forecast_results.csv",
+    index=False
+)
