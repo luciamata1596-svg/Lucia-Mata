@@ -1,0 +1,578 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "---\n",
+        "title: \"ECON-5371 Project Dashboard\"\n",
+        "subtitle: \"Forecasting Mexico’s Quarterly Real GDP Growth\"\n",
+        "author: \"Lucia Mata\"\n",
+        "format:\n",
+        "  dashboard:\n",
+        "    theme: [cosmo, dashboard-theme.scss]\n",
+        "    scrolling: true\n",
+        "    nav-buttons:\n",
+        "      - icon: github\n",
+        "        href: \"https://github.com/luciamata1596-svg/Lucia-Mata\"\n",
+        "      - icon: file-earmark-text\n",
+        "        href: \"https://github.com/luciamata1596-svg/Lucia-Mata/blob/main/Project/paper/Forecasting Mexico’s Quarterly Real GDP Growth Final Paper Lucia Mata.pdf\"\n",
+        "\n",
+        "execute:\n",
+        "  echo: false\n",
+        "  warning: false\n",
+        "---\n",
+        "\n",
+        "# Overview\n",
+        "\n",
+        "## Row {height=20%}"
+      ],
+      "id": "9819dbfa"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "content": "valuebox",
+        "title": "Observations",
+        "icon": "calendar3",
+        "color": "primary"
+      },
+      "source": [
+        "import pandas as pd\n",
+        "\n",
+        "# Data lives in its own data/ subfolder, separate from code -- a habit\n",
+        "# worth keeping as this repo grows. Use forward slashes in the path,\n",
+        "# even on Windows: Python/pandas accept them on every OS, so the same\n",
+        "# code runs unchanged whether you're on Windows, Mac, or Linux. A\n",
+        "# single backslash (data\\file.csv) is NOT safe here -- Python reads\n",
+        "# backslashes as escape characters inside a string, which can silently\n",
+        "# produce the wrong path.\n",
+        "df = pd.read_csv(\"../Project/data/clean/mexico_gdp_clean.csv\")\n",
+        "n_growth = df[\"GDP_Growth\"].dropna().shape[0]\n",
+        "dict(value=f\"{n_growth:,}\")"
+      ],
+      "id": "8a67a828",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "content": "valuebox",
+        "title": "GDP Growth Period",
+        "icon": "clock-history",
+        "color": "secondary"
+      },
+      "source": [
+        "growth_df = df.dropna(subset=[\"GDP_Growth\"])\n",
+        "start_q = growth_df[\"Quarter\"].iloc[0]\n",
+        "end_q = growth_df[\"Quarter\"].iloc[-1]\n",
+        "dict(value=f\"{start_q}–{end_q}\")"
+      ],
+      "id": "0df63002",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "content": "valuebox",
+        "title": "Forecasting Models",
+        "icon": "bar-chart-line",
+        "color": "#FF8200"
+      },
+      "source": [
+        "#| classes: forecasting-models\n",
+        "\n",
+        "dict(value=\"ARIMA (0,0,1), Historical Mean, Random Walk, and AR(1)\")"
+      ],
+      "id": "49a38316",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Row {height=55%}"
+      ],
+      "id": "095a0534"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "Mexico Real GDP and Quarterly Growth"
+      },
+      "source": [
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "EO_COPPER = \"#B87333\"\n",
+        "EO_SAGE = \"#8A9A5B\"\n",
+        "EO_TERRACOTTA = \"#E2725B\"\n",
+        "EO_CHARCOAL = \"#36454F\"\n",
+        "\n",
+        "df[\"QuarterDate\"] = pd.PeriodIndex(df[\"Quarter\"], freq=\"Q\").to_timestamp()\n",
+        "\n",
+        "fig, axes = plt.subplots(2, 1, figsize=(11, 6), sharex=True)\n",
+        "\n",
+        "axes[0].plot(df[\"QuarterDate\"], df[\"Real_GDP\"], color=\"#4472C4\")\n",
+        "axes[0].set_title(\"Real GDP\")\n",
+        "axes[0].set_ylabel(\"Millions of 2018 pesos\")\n",
+        "\n",
+        "axes[1].plot(df[\"QuarterDate\"], df[\"GDP_Growth\"], color=\"#E2725B\")\n",
+        "axes[1].axhline(0, color=\"gray\", linewidth=0.8)\n",
+        "axes[1].set_title(\"Quarterly GDP Growth\")\n",
+        "axes[1].set_ylabel(\"Percent\")\n",
+        "axes[1].set_xlabel(\"Quarter\")\n",
+        "\n",
+        "plt.tight_layout()\n",
+        "plt.show()"
+      ],
+      "id": "1628104c",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Row {height=30%}\n",
+        "\n",
+        "### Column {width=60%}"
+      ],
+      "id": "b1380130"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "Stationarity (ADF Test)"
+      },
+      "source": [
+        "from statsmodels.tsa.stattools import adfuller\n",
+        "from tabulate import tabulate\n",
+        "from IPython.display import Markdown\n",
+        "df[\"Quarter\"] = pd.PeriodIndex(\n",
+        "    df[\"Quarter\"],\n",
+        "    freq=\"Q\"\n",
+        ")\n",
+        "\n",
+        "estimation_df = df.loc[\n",
+        "    df[\"Quarter\"] <= pd.Period(\"2018Q4\", freq=\"Q\")\n",
+        "].copy()\n",
+        "\n",
+        "tests = [\n",
+        "    (\n",
+        "        \"Log Real GDP\",\n",
+        "        estimation_df[\"Log_Real_GDP\"].dropna(),\n",
+        "        \"ct\"\n",
+        "    ),\n",
+        "    (\n",
+        "        \"GDP Growth (%)\",\n",
+        "        estimation_df[\"GDP_Growth\"].dropna(),\n",
+        "        \"c\"\n",
+        "    ),\n",
+        "]\n",
+        "rows = []\n",
+        "\n",
+        "for name, series, regression in tests:\n",
+        "    result = adfuller(\n",
+        "        series,\n",
+        "        regression=regression,\n",
+        "        autolag=\"AIC\"\n",
+        "    )\n",
+        "\n",
+        "    conclusion = (\n",
+        "        \"Stationary\"\n",
+        "        if result[1] < 0.05\n",
+        "        else \"Do not reject unit root\"\n",
+        "    )\n",
+        "\n",
+        "    p_value_display = (\n",
+        "        \"<0.001\"\n",
+        "        if result[1] < 0.001\n",
+        "        else f\"{result[1]:.4f}\"\n",
+        "    )\n",
+        "\n",
+        "    rows.append([\n",
+        "        name,\n",
+        "        f\"{result[0]:.3f}\",\n",
+        "        p_value_display,\n",
+        "        result[2],\n",
+        "        conclusion,\n",
+        "    ])\n",
+        "\n",
+        "adf_table = pd.DataFrame(\n",
+        "    rows,\n",
+        "    columns=[\n",
+        "        \"Series\",\n",
+        "        \"ADF statistic\",\n",
+        "        \"p-value\",\n",
+        "        \"Lags\",\n",
+        "        \"Conclusion\"\n",
+        "    ]\n",
+        ")\n",
+        "\n",
+        "Markdown(\n",
+        "    tabulate(\n",
+        "        adf_table,\n",
+        "        showindex=False,\n",
+        "        headers=adf_table.columns\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "1cce2e4d",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Row {height=45%}\n",
+        "\n",
+        "### Column {width=100%}"
+      ],
+      "id": "ad85e6a6"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "ARIMA Model Comparison and Residual Diagnostics"
+      },
+      "source": [
+        "from IPython.display import HTML, display\n",
+        "\n",
+        "model_comparison = pd.read_csv(\n",
+        "    \"../Project/output/Table 4 arima_model_comparison_diagnostics.csv\"\n",
+        ")\n",
+        "\n",
+        "coefficient_column = (\n",
+        "    \"Dynamic coefficients (estimate; p-value)\"\n",
+        ")\n",
+        "\n",
+        "model_comparison[coefficient_column] = (\n",
+        "    model_comparison[coefficient_column]\n",
+        "    .str.replace(\"; \", \"<br>\", regex=False)\n",
+        ")\n",
+        "\n",
+        "display(\n",
+        "    HTML(\n",
+        "        model_comparison.to_html(\n",
+        "            index=False,\n",
+        "            escape=False,\n",
+        "            formatters={\n",
+        "                \"AIC\": \"{:.3f}\".format,\n",
+        "                \"BIC\": \"{:.3f}\".format,\n",
+        "                \"LB p-value, lag 8\": \"{:.3f}\".format,\n",
+        "                \"LB p-value, lag 12\": \"{:.3f}\".format,\n",
+        "            }\n",
+        "        )\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "87d93e21",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "#| include: false\n",
+        "\n",
+        "accuracy_results = pd.read_csv(\n",
+        "    \"../Project/output/Table 5 forecast_accuracy_covid_comparison.csv\"\n",
+        ")"
+      ],
+      "id": "ba2d28cc",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Forecast Results\n",
+        "\n",
+        "## Row {.tabset}\n",
+        "\n",
+        "### Full Sample"
+      ],
+      "id": "2b388098"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "Forecast Accuracy — Full Sample"
+      },
+      "source": [
+        "columns = [\n",
+        "    \"Model\",\n",
+        "    \"Horizon\",\n",
+        "    \"Observations\",\n",
+        "    \"RMSE\",\n",
+        "    \"MAE\"\n",
+        "]\n",
+        "\n",
+        "full = accuracy_results.loc[\n",
+        "    accuracy_results[\"Sample\"] == \"Full Sample\",\n",
+        "    columns\n",
+        "]\n",
+        "\n",
+        "display(\n",
+        "    HTML(\n",
+        "        full.to_html(\n",
+        "            index=False,\n",
+        "            formatters={\n",
+        "                \"RMSE\": \"{:.3f}\".format,\n",
+        "                \"MAE\": \"{:.3f}\".format\n",
+        "            }\n",
+        "        )\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "757b51f9",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Excluding COVID-19"
+      ],
+      "id": "d3924766"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "Forecast Accuracy — Excluding 2020 Q2–2021 Q1"
+      },
+      "source": [
+        "ex_covid = accuracy_results.loc[\n",
+        "    accuracy_results[\"Sample\"]\n",
+        "    == \"Excluding 2020Q2–2021Q1\",\n",
+        "    columns\n",
+        "]\n",
+        "\n",
+        "display(\n",
+        "    HTML(\n",
+        "        ex_covid.to_html(\n",
+        "            index=False,\n",
+        "            formatters={\n",
+        "                \"RMSE\": \"{:.3f}\".format,\n",
+        "                \"MAE\": \"{:.3f}\".format\n",
+        "            }\n",
+        "        )\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "32855e21",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# Actual and Forecasted Quarterly GDP Growth Graph"
+      ],
+      "id": "c6c13e16"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "Actual and Forecasted Quarterly GDP Growth"
+      },
+      "source": [
+        "plot_data = pd.read_csv(\n",
+        "    \"../Project/output/forecast_results.csv\"\n",
+        ")\n",
+        "\n",
+        "plot_data[\"Target_Date\"] = pd.PeriodIndex(\n",
+        "    plot_data[\"Target\"].astype(str),\n",
+        "    freq=\"Q\"\n",
+        ").to_timestamp()\n",
+        "\n",
+        "fig, axes = plt.subplots(\n",
+        "    2,\n",
+        "    1,\n",
+        "    figsize=(12, 7),\n",
+        "    sharex=True,\n",
+        "    sharey=True\n",
+        ")\n",
+        "\n",
+        "forecast_series = [\n",
+        "    (\"ARIMA_Forecast\", \"ARIMA(0,0,1)\", \"#B87333\", \"-\"),\n",
+        "    (\"Mean_Forecast\", \"Historical Mean\", \"#008080\", \"--\"),\n",
+        "    (\"AR1_Forecast\", \"AR(1)\", \"royalblue\", \"-.\"),\n",
+        "    (\"RW_Forecast\", \"Random Walk\", \"gray\", \":\"),\n",
+        "]\n",
+        "\n",
+        "for ax, horizon in zip(axes, [1, 4]):\n",
+        "\n",
+        "    data_h = (\n",
+        "        plot_data.loc[\n",
+        "            plot_data[\"Horizon\"] == horizon\n",
+        "        ]\n",
+        "        .sort_values(\"Target_Date\")\n",
+        "    )\n",
+        "\n",
+        "    ax.plot(\n",
+        "        data_h[\"Target_Date\"],\n",
+        "        data_h[\"Actual\"],\n",
+        "        color=\"black\",\n",
+        "        linewidth=2,\n",
+        "        label=\"Actual\"\n",
+        "    )\n",
+        "\n",
+        "    for column, label, color, style in forecast_series:\n",
+        "        ax.plot(\n",
+        "            data_h[\"Target_Date\"],\n",
+        "            data_h[column],\n",
+        "            color=color,\n",
+        "            linestyle=style,\n",
+        "            linewidth=1.4,\n",
+        "            label=label\n",
+        "        )\n",
+        "\n",
+        "    ax.axvspan(\n",
+        "        pd.Period(\"2020Q2\", freq=\"Q\").start_time,\n",
+        "        pd.Period(\"2021Q1\", freq=\"Q\").end_time,\n",
+        "        color=\"lightgray\",\n",
+        "        alpha=0.35,\n",
+        "        label=\"COVID-19 target quarters\"\n",
+        "    )\n",
+        "\n",
+        "    ax.axhline(\n",
+        "        0,\n",
+        "        color=\"black\",\n",
+        "        linewidth=0.6\n",
+        "    )\n",
+        "\n",
+        "    ax.set_title(\n",
+        "        f\"Forecast Horizon: {horizon} quarter(s)\"\n",
+        "    )\n",
+        "\n",
+        "    ax.set_ylabel(\"GDP Growth (%)\")\n",
+        "\n",
+        "    ax.legend(\n",
+        "        fontsize=8,\n",
+        "        ncol=3,\n",
+        "        loc=\"lower right\"\n",
+        "    )\n",
+        "\n",
+        "axes[1].set_xlabel(\"Target Quarter\")\n",
+        "\n",
+        "fig.tight_layout()\n",
+        "plt.show()\n",
+        "plt.close(fig)"
+      ],
+      "id": "8b9457c2",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "#| include: false\n",
+        "\n",
+        "dm_results = pd.read_csv(\n",
+        "    \"../Project/output/Table 6 dm_hln_tests.csv\"\n",
+        ")\n",
+        "\n",
+        "dm_results[\"Decision (10%)\"] = (\n",
+        "    dm_results[\"Decision (10%)\"]\n",
+        "    .str.replace(\"H0\", \"H₀\", regex=False)\n",
+        ")"
+      ],
+      "id": "a84edb12",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# DM-HLN Tests\n",
+        "\n",
+        "## Row {.tabset}\n",
+        "\n",
+        "### Full Sample"
+      ],
+      "id": "84c7e327"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "DM-HLN Tests — Full Sample"
+      },
+      "source": [
+        "dm_full = dm_results.loc[\n",
+        "    dm_results[\"Sample\"] == \"Full Sample\"\n",
+        "].drop(columns=\"Sample\")\n",
+        "\n",
+        "display(\n",
+        "    HTML(\n",
+        "        dm_full.to_html(\n",
+        "            index=False,\n",
+        "            formatters={\n",
+        "                \"DM-HLN Statistic\": \"{:.3f}\".format,\n",
+        "                \"p-value\": \"{:.3f}\".format\n",
+        "            }\n",
+        "        )\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "2e32c29b",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Excluding COVID-19"
+      ],
+      "id": "d9e8aecc"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "title": "DM-HLN Tests — Excluding COVID-19"
+      },
+      "source": [
+        "dm_ex_covid = dm_results.loc[\n",
+        "    dm_results[\"Sample\"]\n",
+        "    == \"Excluding 2020Q2–2021Q1\"\n",
+        "].drop(columns=\"Sample\")\n",
+        "\n",
+        "display(\n",
+        "    HTML(\n",
+        "        dm_ex_covid.to_html(\n",
+        "            index=False,\n",
+        "            formatters={\n",
+        "                \"DM-HLN Statistic\": \"{:.3f}\".format,\n",
+        "                \"p-value\": \"{:.3f}\".format\n",
+        "            }\n",
+        "        )\n",
+        "    )\n",
+        ")"
+      ],
+      "id": "497e0acf",
+      "execution_count": null,
+      "outputs": []
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "name": "python3",
+      "language": "python",
+      "display_name": "Python 3 (ipykernel)",
+      "path": "c:\\Users\\lucia\\OneDrive\\Documents\\GitHub\\Lucia-Mata\\.conda\\share\\jupyter\\kernels\\python3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}
