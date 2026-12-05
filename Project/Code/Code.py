@@ -918,6 +918,23 @@ plot_acf(
     alpha=0.05,
     title=f"ACF — {bic_label} Residuals"
 )
+# Save Figure A1
+fig.suptitle(
+    "Residual Diagnostics for the ARIMA Models",
+    fontsize=14,
+    fontweight="bold"
+)
+
+fig.tight_layout()
+
+fig.savefig(
+    OUTPUT_DIR / "Figure A1 Residual diagnostics for the ARIMA models.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.show()
+plt.close(fig)
 # %%
 # =============================================================================
 # 17. ARIMA model comparison and residual-diagnostics table
@@ -1203,26 +1220,14 @@ def create_arima_results_table(model_result, model_name):
     })
 
     return results_table
-# Table A5
 table_a5 = create_arima_results_table(
     model_aic,
-    "ARIMA(3,0,1)"
+    aic_label
 )
 
-# Table A6
 table_a6 = create_arima_results_table(
     model_bic,
-    "ARIMA(0,0,1)"
-)
-
-table_a5.round(4).to_csv(
-    OUTPUT_DIR / "Table A5 arima_301_full_results.csv",
-    index=False
-)
-
-table_a6.round(4).to_csv(
-    OUTPUT_DIR / "Table A6 arima_001_full_results.csv",
-    index=False
+    bic_label
 )
 # %%
 # =============================================================================
@@ -1897,97 +1902,70 @@ plt.show()
 plt.close(fig)
 # %%
 # =============================================================================
-# Export all tables as separate CSV files
+# 27. Export all tables as separate CSV files
 # =============================================================================
-from pathlib import Path
-# Summary statistics
+
+# Main-paper tables
 summary_statistics.round(4).to_csv(
-    OUTPUT_DIR / "summary_statistics.csv",
+    OUTPUT_DIR / "Table 1 summary_statistics.csv",
     index=False
 )
 
-# Structural-break and robustness tables
-chow_results.round(4).to_csv(
-    OUTPUT_DIR / "chow_gfc.csv",
-    index=False
-)
-
-chow_covid_table.round(4).to_csv(
-    OUTPUT_DIR / "chow_covid.csv",
-    index=False
-)
-
-dummy_comparison.round(4).to_csv(
-    OUTPUT_DIR / "peso_crisis_dummy.csv",
-    index=False
-)
-
-# Stationarity and model-selection tables
 stationarity_table.round(4).to_csv(
-    OUTPUT_DIR / "stationarity_tests.csv",
+    OUTPUT_DIR / "Table 2 stationarity_tests.csv",
     index=False
 )
 
-ic_table.round(4).to_csv(
-    OUTPUT_DIR / "arima_model_selection.csv",
-    index=False
-)
-
-ljung_box_table.round(4).to_csv(
-    OUTPUT_DIR / "ljung_box_tests.csv",
-    index=False
-)
 arima_comparison_table.round(3).to_csv(
-    OUTPUT_DIR / "arima_model_comparison_diagnostics.csv",
-    index=False
-)
-# Forecast evaluation tables
-evaluation_check.to_csv(
-    OUTPUT_DIR / "evaluation_sample.csv",
-    index=False
-)
-
-accuracy_table.round(4).to_csv(
-    OUTPUT_DIR / "forecast_accuracy.csv",
+    OUTPUT_DIR / "Table 4 arima_model_comparison_diagnostics.csv",
     index=False
 )
 
 covid_comparison.round(4).to_csv(
-    OUTPUT_DIR / "forecast_accuracy_covid_comparison.csv",
+    OUTPUT_DIR / "Table 5 forecast_accuracy_covid_comparison.csv",
     index=False
 )
 
 dm_table.round(4).to_csv(
-    OUTPUT_DIR / "dm_hln_tests.csv",
+    OUTPUT_DIR / "Table 6 dm_hln_tests.csv",
     index=False
 )
 
-# Detailed forecast results
-forecast_results.round(6).to_csv(
-    OUTPUT_DIR / "forecast_results.csv",
+table_a1 = (
+    ic_table.loc[ic_table["Converged"].eq(True)]
+    .sort_values("BIC")
+    .reset_index(drop=True)
+)
+
+table_a1.round(4).to_csv(
+    OUTPUT_DIR / "Table A1 arima_model_selection.csv",
     index=False
 )
 
-print("\nCSV files created:")
-for file in sorted(OUTPUT_DIR.glob("*.csv")):
-    print(file.name)
-# %%
-# =============================================================================
-# 27. Export all tables as separate CSV files
-# =============================================================================
-import sys
-from importlib.metadata import version
+chow_covid_table.round(4).to_csv(
+    OUTPUT_DIR / "Table A2 chow_covid.csv",
+    index=False
+)
 
-packages = [
-    "pandas",
-    "numpy",
-    "matplotlib",
-    "scipy",
-    "statsmodels",
-    "openpyxl"
-]
+chow_results.round(4).to_csv(
+    OUTPUT_DIR / "Table A3 chow_gfc.csv",
+    index=False
+)
 
-print("Python:", sys.version.split()[0])
+dummy_comparison.round(4).to_csv(
+    OUTPUT_DIR / "Table A4 peso_crisis_dummy.csv",
+    index=False
+)
 
-for package in packages:
-    print(f"{package}=={version(package)}")
+table_a7 = ljung_box_table.copy()
+
+table_a7["Conclusion (10%)"] = np.where(
+    table_a7["p-value"] > 0.10,
+    "Fail to reject no-autocorrelation null",
+    "Reject no-autocorrelation null"
+)
+
+table_a7.round(4).to_csv(
+    OUTPUT_DIR / "Table A7 ljung_box_tests.csv",
+    index=False
+)

@@ -124,28 +124,53 @@ tests = [
     ),
 ]
 rows = []
+
 for name, series, regression in tests:
-    result = adfuller(series, regression=regression, autolag="AIC")
+    result = adfuller(
+        series,
+        regression=regression,
+        autolag="AIC"
+    )
+
     conclusion = (
         "Stationary"
         if result[1] < 0.05
         else "Do not reject unit root"
     )
+
+    p_value_display = (
+        "<0.001"
+        if result[1] < 0.001
+        else f"{result[1]:.4f}"
+    )
+
     rows.append([
         name,
         f"{result[0]:.3f}",
-        f"{result[1]:.4f}",
+        p_value_display,
         result[2],
         conclusion,
     ])
 
 adf_table = pd.DataFrame(
     rows,
-    columns=["Series", "ADF statistic", "p-value", "Lags", "Conclusion"]
+    columns=[
+        "Series",
+        "ADF statistic",
+        "p-value",
+        "Lags",
+        "Conclusion"
+    ]
 )
-Markdown(tabulate(adf_table, showindex=False, headers=adf_table.columns))
-```
 
+Markdown(
+    tabulate(
+        adf_table,
+        showindex=False,
+        headers=adf_table.columns
+    )
+)
+```
 ## Row {height=45%}
 
 ### Column {width=100%}
@@ -155,50 +180,40 @@ Markdown(tabulate(adf_table, showindex=False, headers=adf_table.columns))
 
 from IPython.display import HTML, display
 
-results = [
-    ["ARIMA(3,0,1)",
-     "AR1: −0.439 (<.001)<br>AR2: 0.137 (.056)<br>AR3: −0.185 (.221)<br>MA1: 1.000 (.960)",
-     "347.112", "362.920", ".489", ".636"],
-    ["ARIMA(0,0,1)", "MA1: 0.508 (<.001)",
-     "347.836", "355.740", ".474", ".647"],
-]
-
-table = pd.DataFrame(
-    results,
-    columns=[
-        "Model", "Dynamic coefficients (estimate; p-value)",
-        "AIC", "BIC", "LB p, lag 8", "LB p, lag 12"
-    ]
+model_comparison = pd.read_csv(
+    "../Project/output/Table 4 arima_model_comparison_diagnostics.csv"
 )
 
-display(HTML(table.to_html(index=False, escape=False)))
+coefficient_column = (
+    "Dynamic coefficients (estimate; p-value)"
+)
+
+model_comparison[coefficient_column] = (
+    model_comparison[coefficient_column]
+    .str.replace("; ", "<br>", regex=False)
+)
+
+display(
+    HTML(
+        model_comparison.to_html(
+            index=False,
+            escape=False,
+            formatters={
+                "AIC": "{:.3f}".format,
+                "BIC": "{:.3f}".format,
+                "LB p-value, lag 8": "{:.3f}".format,
+                "LB p-value, lag 12": "{:.3f}".format,
+            }
+        )
+    )
+)
 ```
 ```{python}
 #| include: false
-import pandas as pd
-from IPython.display import HTML, display
 
-forecast_results = pd.DataFrame([
-    ["Full Sample", "ARIMA (0,0,1)", 1, 28, 6.327, 2.410],
-    ["Full Sample", "Historical Mean", 1, 28, 4.963, 1.960],
-    ["Full Sample", "Random Walk", 1, 28, 7.977, 3.038],
-    ["Full Sample", "AR (1)", 1, 28, 6.439, 2.451],
-    ["Full Sample", "ARIMA (0,0,1)", 4, 25, 5.227, 2.122],
-    ["Full Sample", "Historical Mean", 4, 25, 5.228, 2.118],
-    ["Full Sample", "Random Walk", 4, 25, 7.481, 3.801],
-    ["Full Sample", "AR (1)", 4, 25, 5.250, 2.199],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA (0,0,1)", 1, 24, 0.699, 0.580],
-    ["Excluding 2020 Q2–2021 Q1", "Historical Mean", 1, 24, 0.763, 0.633],
-    ["Excluding 2020 Q2–2021 Q1", "Random Walk", 1, 24, 0.891, 0.674],
-    ["Excluding 2020 Q2–2021 Q1", "AR (1)", 1, 24, 0.684, 0.570],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA (0,0,1)", 4, 21, 0.788, 0.649],
-    ["Excluding 2020 Q2–2021 Q1", "Historical Mean", 4, 21, 0.786, 0.645],
-    ["Excluding 2020 Q2–2021 Q1", "Random Walk", 4, 21, 5.917, 2.523],
-    ["Excluding 2020 Q2–2021 Q1", "AR (1)", 4, 21, 0.952, 0.739],
-], columns=[
-    "Evaluation Sample", "Model", "Horizon",
-    "Observations", "RMSE", "MAE"
-])
+accuracy_results = pd.read_csv(
+    "../Project/output/Table 5 forecast_accuracy_covid_comparison.csv"
+)
 ```
 
 # Forecast Results
@@ -210,15 +225,30 @@ forecast_results = pd.DataFrame([
 ```{python}
 #| title: "Forecast Accuracy — Full Sample"
 
-columns = ["Model", "Horizon", "Observations", "RMSE", "MAE"]
-full = forecast_results.loc[
-    forecast_results["Evaluation Sample"] == "Full Sample",
+columns = [
+    "Model",
+    "Horizon",
+    "Observations",
+    "RMSE",
+    "MAE"
+]
+
+full = accuracy_results.loc[
+    accuracy_results["Sample"] == "Full Sample",
     columns
 ]
-display(HTML(full.to_html(
-    index=False,
-    formatters={"RMSE": "{:.3f}".format, "MAE": "{:.3f}".format}
-)))
+
+display(
+    HTML(
+        full.to_html(
+            index=False,
+            formatters={
+                "RMSE": "{:.3f}".format,
+                "MAE": "{:.3f}".format
+            }
+        )
+    )
+)
 ```
 
 ### Excluding COVID-19
@@ -226,28 +256,45 @@ display(HTML(full.to_html(
 ```{python}
 #| title: "Forecast Accuracy — Excluding 2020 Q2–2021 Q1"
 
-columns = ["Model", "Horizon", "Observations", "RMSE", "MAE"]
-ex_covid = forecast_results.loc[
-    forecast_results["Evaluation Sample"] == "Excluding 2020 Q2–2021 Q1",
+ex_covid = accuracy_results.loc[
+    accuracy_results["Sample"]
+    == "Excluding 2020Q2–2021Q1",
     columns
 ]
-display(HTML(ex_covid.to_html(
-    index=False,
-    formatters={"RMSE": "{:.3f}".format, "MAE": "{:.3f}".format}
-)))
+
+display(
+    HTML(
+        ex_covid.to_html(
+            index=False,
+            formatters={
+                "RMSE": "{:.3f}".format,
+                "MAE": "{:.3f}".format
+            }
+        )
+    )
+)
 ```
 # Actual and Forecasted Quarterly GDP Growth Graph
 
 ```{python}
 #| title: "Actual and Forecasted Quarterly GDP Growth"
 
-plot_data = pd.read_csv("../Project/output/forecast_results.csv")
+plot_data = pd.read_csv(
+    "../Project/output/forecast_results.csv"
+)
 
 plot_data["Target_Date"] = pd.PeriodIndex(
-    plot_data["Target"].astype(str), freq="Q"
+    plot_data["Target"].astype(str),
+    freq="Q"
 ).to_timestamp()
 
-fig, axes = plt.subplots(2, 1, figsize=(12, 7), sharex=True, sharey=True)
+fig, axes = plt.subplots(
+    2,
+    1,
+    figsize=(12, 7),
+    sharex=True,
+    sharey=True
+)
 
 forecast_series = [
     ("ARIMA_Forecast", "ARIMA(0,0,1)", "#B87333", "-"),
@@ -257,50 +304,78 @@ forecast_series = [
 ]
 
 for ax, horizon in zip(axes, [1, 4]):
-    data_h = plot_data.loc[plot_data["Horizon"] == horizon].sort_values("Target_Date")
 
-    ax.plot(data_h["Target_Date"], data_h["Actual"],
-            color="black", linewidth=2, label="Actual")
+    data_h = (
+        plot_data.loc[
+            plot_data["Horizon"] == horizon
+        ]
+        .sort_values("Target_Date")
+    )
+
+    ax.plot(
+        data_h["Target_Date"],
+        data_h["Actual"],
+        color="black",
+        linewidth=2,
+        label="Actual"
+    )
 
     for column, label, color, style in forecast_series:
-        ax.plot(data_h["Target_Date"], data_h[column],
-                color=color, linestyle=style, linewidth=1.4, label=label)
+        ax.plot(
+            data_h["Target_Date"],
+            data_h[column],
+            color=color,
+            linestyle=style,
+            linewidth=1.4,
+            label=label
+        )
 
     ax.axvspan(
         pd.Period("2020Q2", freq="Q").start_time,
         pd.Period("2021Q1", freq="Q").end_time,
-        color="lightgray", alpha=0.35, label="COVID-19 target quarters"
+        color="lightgray",
+        alpha=0.35,
+        label="COVID-19 target quarters"
     )
-    ax.axhline(0, color="black", linewidth=0.6)
-    ax.set_title(f"Forecast Horizon: {horizon} quarter(s)")
+
+    ax.axhline(
+        0,
+        color="black",
+        linewidth=0.6
+    )
+
+    ax.set_title(
+        f"Forecast Horizon: {horizon} quarter(s)"
+    )
+
     ax.set_ylabel("GDP Growth (%)")
-    ax.legend(fontsize=8, ncol=3, loc="lower right")
+
+    ax.legend(
+        fontsize=8,
+        ncol=3,
+        loc="lower right"
+    )
 
 axes[1].set_xlabel("Target Quarter")
+
 fig.tight_layout()
 plt.show()
+plt.close(fig)
 ```
+
 ```{python}
 #| include: false
 
-dm_results = pd.DataFrame([
-    ["Full Sample", "ARIMA vs. Historical Mean", 1, 28,  1.014, 0.320, "Fail to reject H₀"],
-    ["Full Sample", "ARIMA vs. Historical Mean", 4, 25, -0.236, 0.815, "Fail to reject H₀"],
-    ["Full Sample", "ARIMA vs. Random Walk",     1, 28, -1.058, 0.299, "Fail to reject H₀"],
-    ["Full Sample", "ARIMA vs. Random Walk",     4, 25, -1.010, 0.322, "Fail to reject H₀"],
-    ["Full Sample", "ARIMA vs. AR(1)",            1, 28, -1.057, 0.300, "Fail to reject H₀"],
-    ["Full Sample", "ARIMA vs. AR(1)",            4, 25, -0.912, 0.371, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. Historical Mean", 1, 24, -1.219, 0.235, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. Historical Mean", 4, 21,  0.751, 0.461, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. Random Walk",     1, 24, -1.108, 0.279, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. Random Walk",     4, 21, -1.008, 0.326, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. AR(1)",            1, 24,  1.354, 0.189, "Fail to reject H₀"],
-    ["Excluding 2020 Q2–2021 Q1", "ARIMA vs. AR(1)",            4, 21, -0.940, 0.358, "Fail to reject H₀"],
-], columns=[
-    "Evaluation Sample", "Comparison", "Horizon", "Observations",
-    "DM-HLN Statistic", "p-value", "Conclusion"
-])
+dm_results = pd.read_csv(
+    "../Project/output/Table 6 dm_hln_tests.csv"
+)
+
+dm_results["Decision (10%)"] = (
+    dm_results["Decision (10%)"]
+    .str.replace("H0", "H₀", regex=False)
+)
 ```
+
 # DM-HLN Tests
 
 ## Row {.tabset}
@@ -311,16 +386,20 @@ dm_results = pd.DataFrame([
 #| title: "DM-HLN Tests — Full Sample"
 
 dm_full = dm_results.loc[
-    dm_results["Evaluation Sample"] == "Full Sample"
-].drop(columns="Evaluation Sample")
+    dm_results["Sample"] == "Full Sample"
+].drop(columns="Sample")
 
-display(HTML(dm_full.to_html(
-    index=False,
-    formatters={
-        "DM-HLN Statistic": "{:.3f}".format,
-        "p-value": "{:.3f}".format
-    }
-)))
+display(
+    HTML(
+        dm_full.to_html(
+            index=False,
+            formatters={
+                "DM-HLN Statistic": "{:.3f}".format,
+                "p-value": "{:.3f}".format
+            }
+        )
+    )
+)
 ```
 
 ### Excluding COVID-19
@@ -329,14 +408,19 @@ display(HTML(dm_full.to_html(
 #| title: "DM-HLN Tests — Excluding COVID-19"
 
 dm_ex_covid = dm_results.loc[
-    dm_results["Evaluation Sample"] == "Excluding 2020 Q2–2021 Q1"
-].drop(columns="Evaluation Sample")
+    dm_results["Sample"]
+    == "Excluding 2020Q2–2021Q1"
+].drop(columns="Sample")
 
-display(HTML(dm_ex_covid.to_html(
-    index=False,
-    formatters={
-        "DM-HLN Statistic": "{:.3f}".format,
-        "p-value": "{:.3f}".format
-    }
-)))
+display(
+    HTML(
+        dm_ex_covid.to_html(
+            index=False,
+            formatters={
+                "DM-HLN Statistic": "{:.3f}".format,
+                "p-value": "{:.3f}".format
+            }
+        )
+    )
+)
 ```
