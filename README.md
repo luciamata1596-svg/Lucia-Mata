@@ -127,18 +127,21 @@ observations because calculating growth removes the first observation.
 The following files are created in `Project/output/`:
 
 ```text
-summary_statistics.csv
-chow_gfc.csv
-chow_covid.csv
-peso_crisis_dummy.csv
-stationarity_tests.csv
-arima_model_selection.csv
-ljung_box_tests.csv
-arima_model_comparison_diagnostics.csv
-evaluation_sample.csv
-forecast_accuracy.csv
-forecast_accuracy_covid_comparison.csv
-dm_hln_tests.csv
+Table 1 summary_statistics.csv
+Table 2 stationarity_tests.csv
+Table 3 arima_model_selection_summary.csv
+Table 4 arima_model_comparison_diagnostics.csv
+Table 5 forecast_accuracy_covid_comparison.csv
+Table 6 dm_hln_tests.csv
+Table A1 arima_model_selection.csv
+Table A2 chow_covid.csv
+Table A3 chow_gfc.csv
+Table A4 peso_crisis_dummy.csv
+Table A5 arima_301_full_results.csv
+Table A6 arima_001_full_results.csv
+Table A7 ljung_box_tests.csv
+Table A8 first_five_forecasts.csv
+Table A9 first_five_forecast_errors.csv
 forecast_results.csv
 ```
 
